@@ -66,6 +66,13 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
     }
   }
 
+  const handleOpenNotesModalForCreate = () => {
+    setModalMode({ mode: 'create' })
+    setFormData({ name: '', content: '' })
+    setSelectedNoteId(null)
+    setShowNotesModal(true)
+  }
+
   const handleOpenNotesModalForEdit = (id: string | null, input: NoteFormInput) => {
     setSelectedNoteId(id)
     setFormData(input)
@@ -101,7 +108,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
         })
       )}
 
-      <GlobalButton onClick={() => setShowNotesModal(true)} disabled={error !== null}>
+      <GlobalButton onClick={handleOpenNotesModalForCreate} disabled={error !== null}>
         Add Note
       </GlobalButton>
 
@@ -112,7 +119,6 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
       {showNotesModal && modalMode.mode === 'edit' && (
         <NotesModal
           mode="edit"
-          sectionId={sectionId}
           details={modalMode.details}
           onSave={handleSaveNote}
           onEdit={handleOnEditNote}

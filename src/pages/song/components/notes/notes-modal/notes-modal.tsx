@@ -8,7 +8,6 @@ import { GlobalButton } from '#globals/components/global-button/global-button'
 import styles from './notes-modal.module.css'
 
 type NotesModalProps = {
-  sectionId: string | null
   onSave: (input: NoteFormInput) => Promise<void>
   onEdit: (input: NoteFormInput) => Promise<void>
   onClose: () => void
