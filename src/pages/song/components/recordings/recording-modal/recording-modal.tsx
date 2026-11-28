@@ -2,6 +2,8 @@ import { useId, useRef, useState, useEffect } from 'react'
 
 import type { RecordingFormInput } from '#globals/types/global-types'
 
+import { requestModalClose } from '#utils/request-modal-close'
+
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
 
@@ -48,6 +50,21 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   }, [])
 
   const titleId = useId()
+
+  const handleRequestModalClose = () => {
+    const isFormDirty =
+      formData.name !== '' ||
+      formData.blob !== null ||
+      status === 'requesting' ||
+      status === 'recording' ||
+      status === 'stopping'
+
+    requestModalClose({
+      onClose: onClose,
+      hasUnsavedChanges: isFormDirty,
+      message: 'Discard this recording and close?'
+    })
+  }
 
   const setupAudioRecorder = async (): Promise<RecorderControls> => {
     // 1. Request microphone access from the user
@@ -179,7 +196,7 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   }
 
   return (
-    <Modal titleId={titleId} onClose={onClose}>
+    <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <div>
         <h2>New Recording</h2>
 
@@ -212,7 +229,7 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
 
           {previewUrl && <audio controls src={previewUrl} />}
 
-          <GlobalButton type="submit" variant="primary" disabled={status !== 'preview'}>
+          <GlobalButton type="submit" disabled={status !== 'preview'}>
             Save Recording
           </GlobalButton>
         </form>

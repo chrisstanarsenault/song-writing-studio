@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 
+import { requestModalClose } from '#utils/request-modal-close'
+
 import { Modal } from '#globals/components/modal-portal/modal-portal.tsx'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 
@@ -30,6 +32,19 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
     chords: sectionDetails.chords ?? [],
     lyrics: sectionDetails.lyrics ?? ''
   }))
+
+  const handleRequestModalClose = () => {
+    const isFormDirty =
+      formData.title !== sectionDetails.title ||
+      formData.chords !== sectionDetails.chords ||
+      formData.lyrics !== sectionDetails.lyrics
+
+    requestModalClose({
+      onClose: onClose,
+      hasUnsavedChanges: isFormDirty,
+      message: 'Discard this section and close?'
+    })
+  }
 
   const handleAddChord = (chord: string) => {
     if (!chord) return
@@ -66,7 +81,7 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
   }
 
   return (
-    <Modal titleId={titleId} onClose={onClose}>
+    <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <div className={styles.newLyricModalContentContainer}>
         <h3 id={titleId}>{mode === 'create' ? 'New Section' : 'Edit Section'}</h3>
 

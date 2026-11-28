@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 
+import { requestModalClose } from '#utils/request-modal-close'
+
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
 
@@ -26,6 +28,18 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
 
   const titleId = useId()
 
+  const initialValues = { name }
+
+  const isFormDirty = formData.name !== name
+
+  const handleRequestModalClose = () => {
+    requestModalClose({
+      onClose: onClose,
+      hasUnsavedChanges: isFormDirty,
+      message: 'Discard this recording and close?'
+    })
+  }
+
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
@@ -49,7 +63,7 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   }
 
   return (
-    <Modal titleId={titleId} onClose={onClose}>
+    <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <div>
         <h2>Edit Recording</h2>
 

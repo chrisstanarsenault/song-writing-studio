@@ -1,6 +1,8 @@
-import { useId, useState } from 'react'
+import { useId, useState, useMemo } from 'react'
 
 import type { NoteFormInput } from '#globals/types/global-types'
+
+import { requestModalClose } from '#utils/request-modal-close'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
@@ -28,6 +30,17 @@ export const NotesModal = (props: NotesModalProps) => {
 
   const noteId = useId()
 
+  const handleRequestModalClose = () => {
+    const initialValues = props.mode === 'edit' ? { ...props.details } : { name: '', content: '' }
+    const isFormDirty = formData.name !== initialValues.name || formData.content !== initialValues.content
+
+    requestModalClose({
+      onClose: onClose,
+      hasUnsavedChanges: isFormDirty,
+      message: 'Discard this note and close?'
+    })
+  }
+
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
@@ -50,7 +63,7 @@ export const NotesModal = (props: NotesModalProps) => {
   }
 
   return (
-    <Modal titleId={noteId} onClose={onClose}>
+    <Modal titleId={noteId} onClose={handleRequestModalClose}>
       <div>
         <h2>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
 
