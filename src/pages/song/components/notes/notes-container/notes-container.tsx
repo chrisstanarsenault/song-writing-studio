@@ -21,6 +21,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
   const [showNotesModal, setShowNotesModal] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
   const [modalMode, setModalMode] = useState<{ mode: 'create' } | { mode: 'edit'; details: NoteFormInput }>({
     mode: 'create'
   })
@@ -37,32 +38,28 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
       content: input.content.trim() || ''
     }
 
-    try {
-      await addNote(noteDetails)
-      setShowNotesModal(false)
-    } catch (error) {
-      console.error('error saving note:', error)
-      setError('Failed to save note.')
-    }
+    await addNote(noteDetails)
+    setShowNotesModal(false)
   }
 
   const handleOnEditNote = async (input: NoteFormInput) => {
-    try {
-      await updateNote(selectedNoteId || '', input)
-      setError(null)
-      setShowNotesModal(false)
-    } catch (error) {
-      console.error('error updating note:', error)
-      setError('Failed to update note.')
+    if (!selectedNoteId) {
+      throw new Error('No note selected')
     }
+
+    await updateNote(selectedNoteId || '', input)
+    setShowNotesModal(false)
   }
 
   const handleOnRemoveNote = async (id: string) => {
     try {
+      setIsSaving(true)
       await deleteNote(id)
     } catch (error) {
       console.error('error deleting note:', error)
       setError('Failed to delete note.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -108,7 +105,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
         })
       )}
 
-      <GlobalButton onClick={handleOpenNotesModalForCreate} disabled={error !== null}>
+      <GlobalButton onClick={handleOpenNotesModalForCreate} disabled={isSaving || !songId}>
         Add Note
       </GlobalButton>
 

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, useEffect } from 'react'
+import { toast } from 'react-toastify'
 
 import type { RecordingFormInput } from '#globals/types/global-types'
 
@@ -29,8 +30,8 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
 
   const [status, setStatus] = useState<RecordingStatus>('idle')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [recordingError, setRecordingError] = useState<string | null>(null)
   const [recordingDuration, setRecordingDuration] = useState(0)
+  const [isSaving, setIsSaving] = useState(false)
   const [formData, setFormData] = useState<RecordingFormInput>({
     name: '',
     songId: songId,
@@ -130,7 +131,6 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     if (status !== 'idle' && status !== 'error') return
 
     setStatus('requesting')
-    setRecordingError(null)
 
     try {
       const controls = await setupAudioRecorder()
@@ -141,8 +141,8 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
       setStatus('recording')
     } catch (error) {
       console.error('Error starting recording:', error)
-      setRecordingError("Couldn't start recording.  Check microphone access.")
       setStatus('error')
+      toast.error("Couldn't start recording.  Check microphone access.")
     }
   }
 
@@ -162,17 +162,18 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
       setStatus('preview')
     } catch (error) {
       console.error('error stopping recording:', error)
-      setRecordingError("Couldn't finish the recording.")
       setStatus('error')
+      toast.error("Couldn't finish the recording.")
     }
   }
 
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (isSaving) return
+
     if (typeof formData.name !== 'string' || !formData.blob) {
       console.error('error submitting form: name or blob is missing')
-      setRecordingError('Please enter a name and record audio.')
       return
     }
 
@@ -187,11 +188,11 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     }
 
     try {
+      setIsSaving(true)
       await handleSubmit(recordingDetails)
     } catch (error) {
       console.error('error submitting form:', error)
-      setRecordingError('Failed to save recording.')
-      setStatus('error')
+      toast.error('Failed to save recording.')
     }
   }
 
@@ -229,8 +230,8 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
 
           {previewUrl && <audio controls src={previewUrl} />}
 
-          <GlobalButton type="submit" disabled={status !== 'preview'}>
-            Save Recording
+          <GlobalButton type="submit" disabled={isSaving || status !== 'preview'}>
+            {isSaving ? 'Saving...' : 'Save Recording'}
           </GlobalButton>
         </form>
       </div>

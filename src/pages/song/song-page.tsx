@@ -17,7 +17,6 @@ import { moveSectionUp, moveSectionDown, deleteSection, addSection, updateSectio
 import type { LyricsSectionFormData } from '#globals/types/global-types.tsx'
 
 import styles from './song-page.module.css'
-import { NotesCard } from './components/notes/notes-card/notes-card.tsx'
 
 type SectionModalState = { mode: 'create' } | { mode: 'edit'; sectionId: string } | null
 
@@ -76,16 +75,10 @@ const SongPage = () => {
   }, [song, recordings, selectedSectionId])
 
   const handleSaveNewLyricsSection = async (formData: LyricsSectionFormData): Promise<void> => {
-    try {
-      if (!song) throw new Error('Song not found')
+    if (!song) throw new Error('Song not found')
 
-      await addSection(song.id, formData)
-
-      setLyricModalState(null)
-    } catch (error) {
-      toast.error('Failed to add new section')
-      throw error
-    }
+    await addSection(song.id, formData)
+    setLyricModalState(null)
   }
 
   const notes = useLiveQuery(async () => {
@@ -142,14 +135,9 @@ const SongPage = () => {
   }
 
   const handleSaveEditedSection = async (formData: LyricsSectionFormData) => {
-    try {
-      if (!song) throw new Error('Song not found')
+    if (!song) throw new Error('Song not found')
 
-      await updateSection(song.id, formData)
-    } catch (error) {
-      toast.error('Failed to update section')
-      throw error
-    }
+    await updateSection(song.id, formData)
   }
 
   const handleDelete = async (sectionId: string) => {

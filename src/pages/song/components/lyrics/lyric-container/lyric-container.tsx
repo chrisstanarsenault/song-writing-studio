@@ -3,16 +3,12 @@ import { MdEdit } from 'react-icons/md'
 import { IoIosMore } from 'react-icons/io'
 import { IoTrashOutline } from 'react-icons/io5'
 
-// import type { RecordingDetails, NotesDetails } from '../../../../globals/types/global-types'
-
 import styles from './lyric-container.module.css'
 
 interface LyricContainerProps {
   title: string | null
   chords: string[]
   lyrics: string | null
-  // linkedRecording?: RecordingDetails | null
-  // linkedNotes?: NotesDetails | null
   isSelected: boolean
   onMoveDown: () => void
   onMoveUp: () => void
@@ -26,8 +22,6 @@ export const LyricContainer = ({
   title = '',
   chords = [],
   lyrics = '',
-  // linkedRecording = null,
-  // linkedNotes = null,
   isSelected,
   onSelect,
   onMoveDown,

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { toast } from 'react-toastify'
 
 import { requestModalClose } from '#utils/request-modal-close'
 
@@ -10,7 +11,6 @@ import type { LyricsSection } from '#globals/types/global-types.tsx'
 import styles from './lyric-section-modal.module.css'
 
 type LyricsSectionFormData = Pick<LyricsSection, 'title' | 'chords' | 'lyrics' | 'id'>
-
 type LyricSectionModalMode = 'create' | 'edit'
 
 interface LyricsSectionModalProps {
@@ -24,7 +24,6 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
   const titleId = useId()
 
   const [isSaving, setIsSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
   const [selectedChord, setSelectedChord] = useState<string>('')
   const [formData, setFormData] = useState<LyricsSectionFormData>(() => ({
     id: sectionDetails.id ?? crypto.randomUUID(),
@@ -67,14 +66,16 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    setIsSaving(true)
-    setSaveError(null)
+    if (isSaving) return
 
     try {
+      setIsSaving(true)
+
       await onSave(formData)
       onClose()
     } catch {
-      setSaveError('Couldnt save this sectionDetails. Please try again.')
+      console.error('error saving section:', 'Couldnt save this sectionDetails. Please try again.')
+      toast.error('Couldnt save this sectionDetails. Please try again.')
     } finally {
       setIsSaving(false)
     }
@@ -148,9 +149,7 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
             />
           </div>
 
-          {saveError && <p role="alert">{saveError}</p>}
-
-          <GlobalButton type="submit" variant="primary" onClick={() => handleSubmit} disabled={isSaving}>
+          <GlobalButton type="submit" onClick={() => handleSubmit} disabled={isSaving}>
             {isSaving ? 'Saving...' : mode === 'create' ? 'Add section' : 'Update section'}
           </GlobalButton>
         </form>

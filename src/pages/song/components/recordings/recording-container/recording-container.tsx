@@ -39,16 +39,10 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
   const [updateRecordingDetails, setUpdateRecordingDetails] = useState<UpdateRecordingDetails | null>(null)
 
   const handleSaveRecording = async (formData: RecordingFormInput) => {
-    try {
-      if (!songId) throw new Error('Song not found')
+    if (!songId) throw new Error('Song not found')
 
-      await addRecording(formData)
-
-      setRecordingModalIsOpen(false)
-    } catch (error) {
-      toast.error('Failed to add new recording')
-      throw error
-    }
+    await addRecording(formData)
+    setRecordingModalIsOpen(false)
   }
 
   const openUpdateRecordingModal = async (id: string, name: string) => {
@@ -57,18 +51,12 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
   }
 
   const handleUpdateRecordingDetails = async (formData: UpdateRecordingFormInput) => {
-    try {
-      if (!songId) throw new Error('Song not found')
-      if (!updateRecordingDetails?.id) throw new Error('Recording not found')
+    if (!songId) throw new Error('Song not found')
+    if (!updateRecordingDetails?.id) throw new Error('Recording not found')
 
-      await updateRecording(updateRecordingDetails.id, formData)
-
-      setUpdateRecordingModalIsOpen(false)
-      setUpdateRecordingDetails(null)
-    } catch (error) {
-      toast.error('Failed to update recording')
-      throw error
-    }
+    await updateRecording(updateRecordingDetails.id, formData)
+    setUpdateRecordingModalIsOpen(false)
+    setUpdateRecordingDetails(null)
   }
 
   const handleDeleteRecording = async (id: string) => {

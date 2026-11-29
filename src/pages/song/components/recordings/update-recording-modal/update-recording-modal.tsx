@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { toast } from 'react-toastify'
 
 import { requestModalClose } from '#utils/request-modal-close'
 
@@ -20,15 +21,13 @@ type UpdateRecordingModalProps = {
 }
 
 export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }: UpdateRecordingModalProps) => {
-  const [updateRecordingError, setUpdateRecordingError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
   const [formData, setFormData] = useState<UpdateRecordingFormInput>({
     name: name || '',
     sectionId: sectionId
   })
 
   const titleId = useId()
-
-  const initialValues = { name }
 
   const isFormDirty = formData.name !== name
 
@@ -43,9 +42,11 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (isSaving) return
+
     if (typeof formData.name !== 'string') {
       console.error('error submitting form: name is not a string')
-      setUpdateRecordingError('Please enter a name')
+      toast.error('Please enter a name')
       return
     }
 
@@ -55,10 +56,13 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
     }
 
     try {
+      setIsSaving(true)
       await handleSubmit(updatedRecordingDetails)
     } catch (error) {
-      console.error('error submitting form:', error)
-      setUpdateRecordingError('Failed to save recording.')
+      console.error('Failed to update recording:', error)
+      toast.error('Failed to update recording. Please try again.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -76,8 +80,8 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
             onChange={event => setFormData({ ...formData, name: event.target.value })}
           />
 
-          <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0}>
-            Update Recording
+          <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0 || isSaving}>
+            {isSaving ? 'Updating...' : 'Update Recording'}
           </GlobalButton>
         </form>
       </div>
