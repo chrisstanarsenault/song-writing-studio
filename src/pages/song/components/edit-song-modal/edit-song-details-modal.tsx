@@ -1,9 +1,10 @@
 import { useId, useState } from 'react'
-
-import { IoClose } from 'react-icons/io5'
+import { toast } from 'react-toastify'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
+
+import { requestModalClose } from '#utils/request-modal-close'
 
 import type { Song, SongStatusType } from '#globals/types/global-types'
 import { songsTable } from '#lib/db.ts'
@@ -28,6 +29,21 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
 
   const titleId = useId()
 
+  const handleRequestModalClose = () => {
+    const isFormDirty =
+      formData.title !== details.title ||
+      formData.songKey !== details.songKey ||
+      formData.bpm !== details.bpm ||
+      formData.tuning !== details.tuning ||
+      formData.tags !== details.tags ||
+      formData.status !== details.status
+
+    requestModalClose({
+      onClose: onClose,
+      hasUnsavedChanges: isFormDirty,
+      message: 'Discard this song and close?'
+    })
+  }
   const handleAddTag = (tag: string) => {
     if (!tag) return
 
@@ -60,13 +76,14 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
       }
     } catch {
       setSaveError('Couldnt save song details. Please try again.')
+      toast.error(saveError || 'Couldnt save song details. Please try again.')
     } finally {
       setIsSaving(false)
     }
   }
 
   return (
-    <Modal titleId={titleId} onClose={onClose}>
+    <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <section className={styles.modalOuterContainer}>
         <div className={styles.modalInnerContainer}>
           <div className={styles.modalContentContainer}>
@@ -175,8 +192,6 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
                       ))}
                     </select>
                   </div>
-
-                  {saveError && <p role="alert">{saveError}</p>}
 
                   <GlobalButton type="submit" variant="primary" disabled={isSaving} onClick={() => handleSubmit}>
                     {isSaving ? 'Saving...' : 'Update Song'}

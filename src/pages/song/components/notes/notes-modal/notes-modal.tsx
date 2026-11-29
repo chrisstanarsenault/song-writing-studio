@@ -1,4 +1,5 @@
-import { useId, useState, useMemo } from 'react'
+import { useId, useState } from 'react'
+import { toast } from 'react-toastify'
 
 import type { NoteFormInput } from '#globals/types/global-types'
 
@@ -19,6 +20,7 @@ export const NotesModal = (props: NotesModalProps) => {
   const { mode, onSave, onEdit, onClose } = props
 
   const [error, setError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
   const [formData, setFormData] = useState<NoteFormInput>(
     props.mode === 'edit'
       ? { ...props.details }
@@ -44,6 +46,8 @@ export const NotesModal = (props: NotesModalProps) => {
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (isSaving) return
+
     if (typeof formData.name !== 'string' || formData.name.trim() === '') {
       console.error('error submitting form: name is missing')
       setError('Please enter a name.')
@@ -55,10 +59,19 @@ export const NotesModal = (props: NotesModalProps) => {
       content: formData.content.trim() || ''
     }
 
-    if (mode === 'create') {
-      await onSave(noteDetails)
-    } else {
-      await onEdit(noteDetails)
+    try {
+      setIsSaving(true)
+
+      if (mode === 'create') {
+        await onSave(noteDetails)
+      } else {
+        await onEdit(noteDetails)
+      }
+    } catch (error) {
+      console.error('Failed to save note:', error)
+      toast.error('Failed to save note. Please try again.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -90,8 +103,11 @@ export const NotesModal = (props: NotesModalProps) => {
             />
           </div>
 
-          <GlobalButton type="submit" disabled={formData.content.trim() === '' || formData.name.trim() === ''}>
-            {mode === 'create' ? 'Create note' : 'Update note'}
+          <GlobalButton
+            type="submit"
+            disabled={formData.content.trim() === '' || formData.name.trim() === '' || isSaving}
+          >
+            {isSaving ? 'Saving...' : mode === 'create' ? 'Create note' : 'Update note'}
           </GlobalButton>
         </form>
       </div>
