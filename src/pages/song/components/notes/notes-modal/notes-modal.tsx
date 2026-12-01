@@ -78,7 +78,7 @@ export const NotesModal = (props: NotesModalProps) => {
   return (
     <Modal titleId={noteId} onClose={handleRequestModalClose}>
       <div>
-        <h2>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
+        <h2 id={noteId}>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
 
         <form onSubmit={handleSubmitForm} className={styles.notesForm}>
           <div className={styles.nameContainer}>

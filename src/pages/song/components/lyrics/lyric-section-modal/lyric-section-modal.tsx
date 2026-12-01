@@ -23,6 +23,8 @@ interface LyricsSectionModalProps {
 export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: LyricsSectionModalProps) => {
   const titleId = useId()
 
+  console.log('titleId', titleId)
+
   const [isSaving, setIsSaving] = useState(false)
   const [selectedChord, setSelectedChord] = useState<string>('')
   const [formData, setFormData] = useState<LyricsSectionFormData>(() => ({
