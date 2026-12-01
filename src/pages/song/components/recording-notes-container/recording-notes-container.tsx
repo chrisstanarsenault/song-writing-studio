@@ -11,9 +11,16 @@ interface RecordingNotesContainerProps {
   songId: string
   sectionId: string | null
   sections: LyricsSection[]
-  recordings: RecordingDetails[]
-  notes: NotesDetails[]
+  recordingsResult: ListQueryResult<RecordingDetails>
+  notesResult: ListQueryResult<NotesDetails>
 }
+
+export type ListQueryResult<T> =
+  | { status: 'success'; items: T[] }
+  | { status: 'error' }
+  | { status: 'loading' }
+  | { status: 'missing-song-id' }
+  | undefined
 
 type Tab = 'recordings' | 'notes'
 
@@ -21,8 +28,8 @@ export const RecordingNotesContainer = ({
   songId,
   sectionId,
   sections,
-  recordings,
-  notes
+  recordingsResult,
+  notesResult
 }: RecordingNotesContainerProps) => {
   const [selectedTab, setSelectedTab] = useState<Tab>('recordings')
 
@@ -48,12 +55,30 @@ export const RecordingNotesContainer = ({
         </button>
       </div>
 
-      {selectedTab === 'recordings' && (
-        <RecordingContainer songId={songId} sectionId={sectionId} sections={sections} recordings={recordings} />
-      )}
-      {selectedTab === 'notes' && (
-        <NotesContainer songId={songId} sectionId={sectionId} sections={sections} notes={notes} />
-      )}
+      {selectedTab === 'recordings' &&
+        (recordingsResult === undefined ? (
+          <p role="status">Loading recordings...</p>
+        ) : recordingsResult.status === 'error' ? (
+          <p role="alert">Couldn’t load recordings. Please reload to try again.</p>
+        ) : recordingsResult.status === 'success' ? (
+          <RecordingContainer
+            songId={songId}
+            sectionId={sectionId}
+            sections={sections}
+            recordings={recordingsResult.items.filter(
+              recording => sectionId === null || recording.sectionId === sectionId
+            )}
+          />
+        ) : null)}
+
+      {selectedTab === 'notes' &&
+        (notesResult === undefined ? (
+          <p role="status">Loading notes...</p>
+        ) : notesResult.status === 'error' ? (
+          <p role="alert">Couldn’t load notes. Please reload to try again.</p>
+        ) : notesResult.status === 'success' ? (
+          <NotesContainer songId={songId} sectionId={sectionId} sections={sections} notes={notesResult.items} />
+        ) : null)}
     </section>
   )
 }

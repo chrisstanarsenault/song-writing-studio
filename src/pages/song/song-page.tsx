@@ -52,27 +52,19 @@ const SongPage = () => {
 
   const song = pageResult?.status === 'success' ? pageResult.song : null
 
-  const recordings = useLiveQuery(async () => {
-    try {
-      const recordings = await recordingDetailsTable.toArray()
+  const recordingsResult = useLiveQuery(async () => {
+    if (!songId) return { status: 'missing-song-id' as const }
 
-      return recordings
+    try {
+      const recordings = await recordingDetailsTable.where('songId').equals(songId).toArray()
+
+      return { status: 'success' as const, items: recordings }
     } catch (error) {
       console.error('Failed to load recordings:', error)
 
-      return []
+      return { status: 'error' as const }
     }
-  })
-
-  const filteredRecordings = useMemo(() => {
-    if (!song || !recordings) return []
-
-    if (selectedSectionId) {
-      return recordings?.filter(recording => recording.sectionId === selectedSectionId && recording.songId === song?.id)
-    }
-
-    return recordings?.filter(recording => recording.songId === song?.id)
-  }, [song, recordings, selectedSectionId])
+  }, [songId])
 
   const handleSaveNewLyricsSection = async (formData: LyricsSectionFormData): Promise<void> => {
     if (!song) throw new Error('Song not found')
@@ -81,44 +73,36 @@ const SongPage = () => {
     setLyricModalState(null)
   }
 
-  const notes = useLiveQuery(async () => {
-    try {
-      const notes = await notesTable.toArray()
+  const notesResult = useLiveQuery(async () => {
+    if (!songId) return { status: 'missing-song-id' as const }
 
-      return notes
+    try {
+      const notes = await notesTable.where('songId').equals(songId).toArray()
+
+      return { status: 'success' as const, items: notes }
     } catch (error) {
       console.error('Failed to load notes:', error)
 
-      return []
+      return { status: 'error' as const }
     }
   }, [songId])
-
-  const filteredNotes = useMemo(() => {
-    if (!song || !notes) return []
-
-    if (selectedSectionId) {
-      return notes?.filter(note => note.sectionId === selectedSectionId && note.songId === song?.id)
-    }
-
-    return notes?.filter(note => note.songId === song?.id)
-  }, [song, notes, selectedSectionId])
-
-  const handleMoveDown = async (sectionId: string) => {
-    try {
-      if (!song) throw new Error('Song not found')
-
-      await moveSectionDown(song.id, sectionId)
-    } catch (error) {
-      toast.error('Failed to move section up or down')
-      throw error
-    }
-  }
 
   const handleMoveUp = async (sectionId: string) => {
     try {
       if (!song) throw new Error('Song not found')
 
       await moveSectionUp(song.id, sectionId)
+    } catch (error) {
+      toast.error('Failed to move section up or down')
+      throw error
+    }
+  }
+
+  const handleMoveDown = async (sectionId: string) => {
+    try {
+      if (!song) throw new Error('Song not found')
+
+      await moveSectionDown(song.id, sectionId)
     } catch (error) {
       toast.error('Failed to move section up or down')
       throw error
@@ -272,8 +256,8 @@ const SongPage = () => {
             songId={song.id}
             sectionId={selectedSectionId}
             sections={song.sections ?? []}
-            recordings={filteredRecordings ?? []}
-            notes={filteredNotes ?? []}
+            recordingsResult={recordingsResult}
+            notesResult={notesResult}
           />
         </section>
       </section>
