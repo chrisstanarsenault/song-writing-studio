@@ -199,7 +199,7 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   return (
     <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <div>
-        <h2>New Recording</h2>
+        <h2 id={titleId}>New Recording</h2>
 
         <form onSubmit={handleSubmitForm} className={styles.recordingForm}>
           <input

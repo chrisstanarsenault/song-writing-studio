@@ -48,7 +48,7 @@ export const Modal = ({ children, titleId, onClose }: ModalProps) => {
         onClose()
       }}
     >
-      <button type="button" aria-label="Close song details" onClick={onClose} className={styles.modalCloseButton}>
+      <button type="button" aria-label="Close dialog" onClick={onClose} className={styles.modalCloseButton}>
         <IoClose aria-hidden="true" />
       </button>
 

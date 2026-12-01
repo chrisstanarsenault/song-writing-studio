@@ -69,7 +69,7 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   return (
     <Modal titleId={titleId} onClose={handleRequestModalClose}>
       <div>
-        <h2>Edit Recording</h2>
+        <h2 id={titleId}>Edit Recording</h2>
 
         <form onSubmit={handleSubmitForm} className={styles.updateRecordingForm}>
           <input
