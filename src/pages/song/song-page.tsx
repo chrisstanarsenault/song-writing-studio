@@ -145,6 +145,8 @@ const SongPage = () => {
       if (!song) throw new Error('Song not found')
 
       await deleteSection(song.id, sectionId)
+
+      setSelectedSectionId(current => (current === sectionId ? null : current))
     } catch (error) {
       toast.error('Failed to delete section')
       throw error
