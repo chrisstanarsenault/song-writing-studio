@@ -1,6 +1,8 @@
 import { db, songsTable, recordingDetailsTable, recordingAudioTable, notesTable } from '#lib/db'
 import type { LyricsSection, LyricsSectionFormData, Song } from '#globals/types/global-types.tsx'
 
+export type SongDetailsInput = Pick<Song, 'title' | 'songKey' | 'bpm' | 'tuning' | 'tags' | 'status'>
+
 export const createSong = async (): Promise<void> => {
   const now = new Date().toISOString()
 
@@ -20,6 +22,20 @@ export const createSong = async (): Promise<void> => {
   }
 
   await songsTable.add(newSong)
+}
+
+export const updateSongDetails = async (songId: string, input: SongDetailsInput): Promise<void> => {
+  const updatedCount = await songsTable.update(songId, {
+    ...input,
+    title: input.title.trim() || 'Untitled song',
+    songKey: input.songKey?.trim() || null,
+    tuning: input.tuning?.trim() || null,
+    lastEdited: new Date().toISOString()
+  })
+
+  if (updatedCount === 0) {
+    throw new Error('Song not found')
+  }
 }
 
 export const addSection = async (songId: string, section: LyricsSectionFormData): Promise<void> => {

@@ -8,6 +8,7 @@ import { requestModalClose } from '#utils/request-modal-close'
 
 import type { Song, SongStatusType } from '#globals/types/global-types'
 import { songsTable } from '#lib/db.ts'
+import { updateSongDetails } from '#features/songs/song-data.ts'
 
 import styles from './edit-song-details-modal.module.css'
 
@@ -69,11 +70,8 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
     setSaveError(null)
 
     try {
-      const updatedCount = await songsTable.update(songId, { ...formData })
-
-      if (updatedCount) {
-        onClose()
-      }
+      await updateSongDetails(songId, { ...formData })
+      onClose()
     } catch {
       setSaveError('Couldnt save song details. Please try again.')
       toast.error(saveError || 'Couldnt save song details. Please try again.')
