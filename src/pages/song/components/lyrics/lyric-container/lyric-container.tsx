@@ -83,8 +83,8 @@ export const LyricContainer = ({
       </div>
 
       <section className={styles.chordsContainer}>
-        {chords.map(chord => (
-          <p key={chord}>{chord}</p>
+        {chords.map((chord, index) => (
+          <p key={index}>{chord}</p>
         ))}
       </section>
 
