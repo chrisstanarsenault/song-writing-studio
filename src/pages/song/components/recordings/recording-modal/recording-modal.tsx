@@ -164,6 +164,8 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
       console.error('error stopping recording:', error)
       setStatus('error')
       toast.error("Couldn't finish the recording.")
+    } finally {
+      setIsSaving(false)
     }
   }
 

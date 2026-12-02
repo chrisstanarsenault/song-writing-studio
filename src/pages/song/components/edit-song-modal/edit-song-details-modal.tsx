@@ -66,6 +66,8 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (isSaving) return
+
     setIsSaving(true)
     setSaveError(null)
 
