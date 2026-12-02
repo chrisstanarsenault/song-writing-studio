@@ -94,7 +94,7 @@ const SongPage = () => {
       await moveSectionUp(song.id, sectionId)
     } catch (error) {
       toast.error('Failed to move section up or down')
-      throw error
+      console.log('Failed to move section', error)
     }
   }
 
@@ -105,7 +105,7 @@ const SongPage = () => {
       await moveSectionDown(song.id, sectionId)
     } catch (error) {
       toast.error('Failed to move section up or down')
-      throw error
+      console.log('Failed to move section', error)
     }
   }
 
@@ -188,15 +188,6 @@ const SongPage = () => {
         editIconOnClick={() => {
           setIsEditingDetails(!isEditingDetails)
         }}
-        buttons={[
-          {
-            title: 'Record idea',
-            variant: 'primary',
-            onClick: () => {
-              console.log('Record idea')
-            }
-          }
-        ]}
       />
 
       <section className={styles.fullSongContainer}>
