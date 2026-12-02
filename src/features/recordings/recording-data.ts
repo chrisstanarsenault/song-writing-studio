@@ -5,22 +5,29 @@ export const addRecording = async (recordingDetails: RecordingFormInput): Promis
   const now = new Date().toISOString()
   const recordingId = crypto.randomUUID()
 
+  if (!recordingDetails.songId) {
+    throw new Error('Song ID is required')
+  }
+
   const addRecording: RecordingDetails = {
     id: recordingId,
     name: recordingDetails.name,
-    songId: recordingDetails.songId ?? "",
+    songId: recordingDetails.songId,
     sectionId: recordingDetails.sectionId,
     source: recordingDetails.source as 'recorded' | 'uploaded' || "",
     mimeType: recordingDetails.mimeType,
     durationSeconds: recordingDetails.durationSeconds,
-    blob: recordingDetails.blob ?? new Blob(),
     createdAt: now,
     lastEdited: now
   }
 
   const addAudio: RecordingAudio = {
     recordingId,
-    audioBlob: recordingDetails.blob ?? new Blob(),
+    audioBlob: recordingDetails.blob,
+  }
+
+  if (!recordingDetails.blob || recordingDetails.blob.size === 0) {
+    throw new Error('Audio blob is required')
   }
 
   await db.transaction('rw', recordingDetailsTable, recordingAudioTable, async () => {
