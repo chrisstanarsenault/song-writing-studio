@@ -44,6 +44,14 @@ db.version(3).stores({
   notes: 'id, songId, sectionId',
 })
 
+db.version(4).stores({
+  recordingDetails: 'id, name, songId, sectionId, source, mimeType, durationSeconds, createdAt, lastEdited',
+}).upgrade(async (transaction) => {
+  await transaction.table('recordingDetails').toCollection().modify(recording => {
+    delete recording.blob
+  })
+})
+
 export const songsTable = db.table<Song, string>('songs')
 export const songTagsTable = db.table<SongTag, string>('tags')
 export const songStatusesTable = db.table<SongStatus, string>('statuses')

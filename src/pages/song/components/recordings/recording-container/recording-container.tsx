@@ -103,7 +103,7 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
       {recordingModalIsOpen && (
         <RecordingModal
           onClose={() => setRecordingModalIsOpen(false)}
-          handleSubmit={event => handleSaveRecording(event as RecordingFormData)}
+          handleSubmit={handleSaveRecording}
           sectionId={sectionId}
           songId={songId}
         />

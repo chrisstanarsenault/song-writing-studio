@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 
 import type { RecordingDetails } from '#globals/types/global-types'
 
 import { AudioBarPlayer } from '#pages/song/components/recordings/audio-bar-player/audio-bar-player'
+
+import { recordingAudioTable } from '#lib/db'
 
 import styles from './recording-card.module.css'
 
@@ -26,6 +29,23 @@ export const RecordingCard = ({ recording, sectionTitle, handleOnRemove, handleO
     const seconds = totalSeconds % 60
     return `${minutes}:${seconds.toString().padStart(2, '0')}`
   }
+
+  const recordingAudioResult = useLiveQuery(async () => {
+    try {
+      const recordingAudio = await recordingAudioTable.get(recording.id)
+
+      return {
+        status: 'success' as const,
+        recordingAudio: recordingAudio ?? null
+      }
+    } catch (error) {
+      console.error('Failed to load recording audio:', error)
+
+      return {
+        status: 'error' as const
+      }
+    }
+  }, [recording.id])
 
   const formatDate = () => {
     const date = new Date(recording.createdAt)
@@ -56,12 +76,20 @@ export const RecordingCard = ({ recording, sectionTitle, handleOnRemove, handleO
         </p>
       </div>
 
-      <AudioBarPlayer
-        audioBlob={recording.blob}
-        handleOnRemove={() => handleOnRemove(recording.id)}
-        handleOnEdit={() => handleOnEdit(recording.id, recording.name)}
-        handleOnDurationChange={duration => setCurrentDuration(duration)}
-      />
+      {recordingAudioResult === undefined ? (
+        <p role="status">Loading audio...</p>
+      ) : recordingAudioResult.status === 'error' ? (
+        <p role="alert">Couldn’t load this recording’s audio.</p>
+      ) : !recordingAudioResult.recordingAudio?.audioBlob ? (
+        <p role="alert">Audio is missing for this recording.</p>
+      ) : (
+        <AudioBarPlayer
+          audioBlob={recordingAudioResult.recordingAudio.audioBlob}
+          handleOnRemove={() => handleOnRemove(recording.id)}
+          handleOnEdit={() => handleOnEdit(recording.id, recording.name)}
+          handleOnDurationChange={setCurrentDuration}
+        />
+      )}
     </div>
   )
 }

@@ -10,13 +10,15 @@ export interface LyricsSection {
 export type LyricsSectionFormData = Pick<LyricsSection, 'title' | 'chords' | 'lyrics' | 'id'>
 export type RecordingFormData = Pick<
   RecordingDetails,
-  'name' | 'songId' | 'sectionId' | 'source' | 'mimeType' | 'durationSeconds' | 'blob'
+  'name' | 'songId' | 'sectionId' | 'source' | 'mimeType' | 'durationSeconds'
 >
 export type UpdateRecordingFormDataInput = Pick<RecordingDetails, 'name'>
 export type SongStatusType = 'Idea' | 'Completed' | 'Archived' | 'In progress'
 
 export type NoteFormInput = Pick<NotesDetails, 'name' | 'content'>
 export type CreateNoteInput = NoteFormInput & Pick<NotesDetails, 'songId' | 'sectionId'>
+
+export type RecordingDraft = Omit<RecordingFormInput, 'blob'> & { blob: Blob | null }
 
 export interface Song {
   id: string
@@ -55,14 +57,13 @@ export interface RecordingDetails {
   source: 'recorded' | 'uploaded'
   mimeType: string
   durationSeconds: number
-  blob: Blob
   createdAt: string
   lastEdited: string
 }
 
 export interface RecordingAudio {
   recordingId: string
-  audioBlob: Blob
+  audioBlob: Blob | null
 }
 
 export interface NotesDetails {
@@ -82,5 +83,5 @@ export interface RecordingFormInput {
   source: string
   mimeType: string
   durationSeconds: number
-  blob: Blob | null
+  blob: Blob
 }
