@@ -84,6 +84,7 @@ export const NotesModal = (props: NotesModalProps) => {
           <div className={styles.nameContainer}>
             <label htmlFor="name">Name</label>
             <input
+              id="name"
               type="text"
               name="name"
               placeholder="Name your note..."
