@@ -29,6 +29,7 @@
   padding: 8px;
   font-size: 20px;
   cursor: pointer;
+  border: none;
 }
 
 .buttons_container {
@@ -36,4 +37,17 @@
   flex-direction: column;
   gap: 10px;
   width: 200px;
+}
+
+.header_container .archive_icon {
+  border-radius: 10px;
+  background-color: #6746d8;
+  color: #fff;
+  padding: 10px 30px;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }

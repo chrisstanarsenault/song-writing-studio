@@ -12,7 +12,14 @@ import { LyricContainer } from './components/lyrics/lyric-container/lyric-contai
 import { RecordingNotesContainer } from './components/recording-notes-container/recording-notes-container.tsx'
 
 import { songsTable, songStatusesTable, songTagsTable, recordingDetailsTable, notesTable } from '#lib/db.ts'
-import { moveSectionUp, moveSectionDown, deleteSection, addSection, updateSection } from '#features/songs/song-data.ts'
+import {
+  moveSectionUp,
+  moveSectionDown,
+  deleteSection,
+  addSection,
+  updateSection,
+  archiveSong
+} from '#features/songs/song-data.ts'
 
 import type { LyricsSectionFormData } from '#globals/types/global-types.tsx'
 
@@ -145,8 +152,8 @@ const SongPage = () => {
     }
   }
 
-  const handleRecordingNotes = (id: string) => {
-    console.log('Recording notes', id)
+  const handleArchiveSong = (songId: string) => {
+    console.log('Archiving song', songId)
   }
 
   const details = useMemo(() => {
@@ -185,6 +192,10 @@ const SongPage = () => {
         title={song?.title || 'Untitled song'}
         description={song?.status || 'Ideas'}
         editIcon={true}
+        archiveIcon={true}
+        archiveIconOnClick={() => {
+          handleArchiveSong(song.id)
+        }}
         editIconOnClick={() => {
           setIsEditingDetails(!isEditingDetails)
         }}
@@ -234,7 +245,6 @@ const SongPage = () => {
                 onMoveUp={() => handleMoveUp(section.id)}
                 onEdit={() => handleEdit(section.id)}
                 onDelete={() => handleDelete(section.id)}
-                onRecordingNotes={() => handleRecordingNotes(section.id)}
               />
             ))}
 

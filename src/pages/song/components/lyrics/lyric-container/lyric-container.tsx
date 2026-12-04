@@ -14,7 +14,6 @@ interface LyricContainerProps {
   onMoveUp: () => void
   onEdit: () => void
   onDelete: () => void
-  onRecordingNotes: () => void
   onSelect: () => void
 }
 
