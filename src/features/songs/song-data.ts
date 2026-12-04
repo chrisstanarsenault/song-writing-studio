@@ -18,10 +18,37 @@ export const createSong = async (): Promise<void> => {
     bpm: null,
     tuning: null,
     createdAt: now,
-    notes: null
+    notes: null,
+    archivedAt: null,
   }
 
   await songsTable.add(newSong)
+}
+
+export const archiveSong = async (songId: string): Promise<void> => {
+  const now = new Date().toISOString()
+
+  const updatedCount = await songsTable.update(songId, {
+    archivedAt: now,
+    lastEdited: now
+  })
+
+  if (updatedCount === 0) {
+    throw new Error('Song not found')
+  }
+}
+
+export const unarchiveSong = async (songId: string): Promise<void> => {
+  const now = new Date().toISOString()
+
+  const updatedCount = await songsTable.update(songId, {
+    archivedAt: null,
+    lastEdited: now
+  })
+
+  if (updatedCount === 0) {
+    throw new Error('Song not found')
+  }
 }
 
 export const updateSongDetails = async (songId: string, input: SongDetailsInput): Promise<void> => {
