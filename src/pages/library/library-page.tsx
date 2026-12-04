@@ -4,11 +4,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 
 import { songsTable, songTagsTable, songStatusesTable } from '#lib/db.ts'
+import { createBackup, restoreBackup } from '#features/backups/backups-data'
+import { downloadFile } from '#utils/download-file'
 
 import type { Song, SongTag, SongStatus } from '#globals/types/global-types.tsx'
 
 import Header from '#globals/components/header/header.tsx'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
+import { UploadBackupModal } from '#pages/library/components/upload-backup-modal/upload-backup-modal.tsx'
 
 import styles from './library-page.module.css'
 
@@ -16,6 +19,7 @@ const LibraryPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedTag, setSelectedTag] = useState('all')
+  const [isUploadBackupModalOpen, setIsUploadBackupModalOpen] = useState<boolean | null>(null)
 
   const navigate = useNavigate()
 
@@ -35,10 +39,6 @@ const LibraryPage = () => {
 
   const newSongClick = () => {
     createNewSong()
-  }
-
-  const captureIdeaClick = () => {
-    navigate('/song/new')
   }
 
   const createNewSong = async () => {
@@ -83,9 +83,6 @@ const LibraryPage = () => {
     const matchesStatus = selectedStatus === 'all' || song.status === selectedStatus
     const matchesTags = selectedTag === 'all' || song.tags.includes(selectedTag)
 
-    console.log(matchesSearch, matchesStatus, matchesTags)
-    console.log('song', song.title)
-
     return matchesSearch && matchesStatus && matchesTags
   })
 
@@ -96,17 +93,31 @@ const LibraryPage = () => {
       </div>
     )
   }
+  const handleBackup = async () => {
+    const { blob, filename } = await createBackup()
+    downloadFile(blob, filename)
+  }
+
+  const handleRestore = async (file: File): Promise<void> => {
+    try {
+      setIsUploadBackupModalOpen(null)
+
+      await restoreBackup(file)
+    } catch (error) {
+      console.error('Failed to restore backup:', error)
+      toast.error('Failed to restore backup. Please try again.')
+    } finally {
+      setIsUploadBackupModalOpen(null)
+    }
+  }
+
+  const openUploadBackupModal = () => {
+    setIsUploadBackupModalOpen(true)
+  }
 
   return (
     <div className={styles.background}>
-      <Header
-        title="Song Library"
-        description="Your songs, words and melodies, together."
-        buttons={[
-          { title: '+ New song', variant: 'primary', onClick: newSongClick },
-          { title: 'Capture idea', variant: 'secondary', onClick: captureIdeaClick }
-        ]}
-      />
+      <Header title="Song Library" description="Your songs, words and melodies, together." />
 
       <section className={styles.grid_container}>
         <section className={styles.search_container}>
@@ -199,16 +210,18 @@ const LibraryPage = () => {
             <h4>Your library, safe</h4>
             <p>Keep a complete copy of your lyrics, notes and audio.</p>
 
-            <GlobalButton variant="primary" onClick={() => {}}>
-              Export backup
-            </GlobalButton>
+            <GlobalButton onClick={handleBackup}>Export backup</GlobalButton>
 
-            <GlobalButton variant="secondary" onClick={() => {}}>
+            <GlobalButton variant="secondary" onClick={openUploadBackupModal}>
               Import backup
             </GlobalButton>
           </section>
         </section>
       </section>
+
+      {isUploadBackupModalOpen && (
+        <UploadBackupModal onClose={() => setIsUploadBackupModalOpen(false)} onUpload={handleRestore} />
+      )}
     </div>
   )
 }

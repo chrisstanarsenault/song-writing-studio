@@ -1,5 +1,6 @@
-import styles from './nav-bar.module.css'
 import { NavLink } from 'react-router'
+
+import styles from './nav-bar.module.css'
 
 export const NavBar = () => {
   return (
@@ -11,16 +12,22 @@ export const NavBar = () => {
 
       <nav>
         <ul className={styles.nav_items}>
-          <li >
-            <NavLink to="/" className={styles.nav_item}>Library</NavLink>
+          <li>
+            <NavLink to="/" className={styles.nav_item}>
+              Library
+            </NavLink>
           </li>
 
           <li>
-            <NavLink to="/archive" className={styles.nav_item}>Archive</NavLink>
+            <NavLink to="/archive" className={styles.nav_item}>
+              Archive
+            </NavLink>
           </li>
 
           <li>
-            <NavLink to="/settings" className={styles.nav_item}>Settings</NavLink>
+            <NavLink to="/settings" className={styles.nav_item}>
+              Settings
+            </NavLink>
           </li>
         </ul>
       </nav>
