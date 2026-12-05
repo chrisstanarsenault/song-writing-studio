@@ -52,6 +52,12 @@ db.version(4).stores({
   })
 })
 
+db.version(5).stores({}).upgrade(async transaction => {
+  await transaction.table('songs').toCollection().modify(song => {
+    song.archivedAt = song.archivedAt ?? null
+  })
+})
+
 export const songsTable = db.table<Song, string>('songs')
 export const songTagsTable = db.table<SongTag, string>('tags')
 export const songStatusesTable = db.table<SongStatus, string>('statuses')

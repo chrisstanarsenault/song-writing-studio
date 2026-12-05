@@ -33,6 +33,7 @@ export interface Song {
   tuning: string | null
   createdAt: string
   notes: string | null
+  archivedAt: string | null
 }
 
 export interface SongTag {

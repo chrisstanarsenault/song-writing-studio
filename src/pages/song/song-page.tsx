@@ -12,7 +12,15 @@ import { LyricContainer } from './components/lyrics/lyric-container/lyric-contai
 import { RecordingNotesContainer } from './components/recording-notes-container/recording-notes-container.tsx'
 
 import { songsTable, songStatusesTable, songTagsTable, recordingDetailsTable, notesTable } from '#lib/db.ts'
-import { moveSectionUp, moveSectionDown, deleteSection, addSection, updateSection } from '#features/songs/song-data.ts'
+import {
+  moveSectionUp,
+  moveSectionDown,
+  deleteSection,
+  addSection,
+  updateSection,
+  archiveSong,
+  restoreSong
+} from '#features/songs/song-data.ts'
 
 import type { LyricsSectionFormData } from '#globals/types/global-types.tsx'
 
@@ -145,8 +153,26 @@ const SongPage = () => {
     }
   }
 
-  const handleRecordingNotes = (id: string) => {
-    console.log('Recording notes', id)
+  const handleArchiveSong = async (songId: string) => {
+    if (!song) return
+
+    try {
+      await archiveSong(songId)
+    } catch (error) {
+      toast.error('Failed to archive song')
+      console.log('Failed to archive song', error)
+    }
+  }
+
+  const handleRestoreSong = async (songId: string) => {
+    if (!song) return
+
+    try {
+      await restoreSong(songId)
+    } catch (error) {
+      toast.error('Failed to restore song')
+      console.log('Failed to restore song', error)
+    }
   }
 
   const details = useMemo(() => {
@@ -185,6 +211,14 @@ const SongPage = () => {
         title={song?.title || 'Untitled song'}
         description={song?.status || 'Ideas'}
         editIcon={true}
+        archiveIcon={true}
+        isArchived={song?.archivedAt !== null}
+        archiveOnClick={() => {
+          handleArchiveSong(song.id)
+        }}
+        restoreOnClick={() => {
+          handleRestoreSong(song.id)
+        }}
         editIconOnClick={() => {
           setIsEditingDetails(!isEditingDetails)
         }}
@@ -234,7 +268,6 @@ const SongPage = () => {
                 onMoveUp={() => handleMoveUp(section.id)}
                 onEdit={() => handleEdit(section.id)}
                 onDelete={() => handleDelete(section.id)}
-                onRecordingNotes={() => handleRecordingNotes(section.id)}
               />
             ))}
 

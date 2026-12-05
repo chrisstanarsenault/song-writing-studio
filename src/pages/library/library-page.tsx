@@ -24,7 +24,8 @@ const LibraryPage = () => {
   const navigate = useNavigate()
 
   const songs = useLiveQuery(async () => {
-    return await songsTable.toArray()
+    const songsList = await songsTable.toArray()
+    return songsList.filter((song: Song) => song.archivedAt === null)
   }, [])
 
   const tags = useLiveQuery(async () => {
@@ -56,7 +57,8 @@ const LibraryPage = () => {
       bpm: null,
       tuning: null,
       createdAt: new Date().toISOString(),
-      notes: null
+      notes: null,
+      archivedAt: null
     }
 
     try {
