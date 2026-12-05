@@ -20,7 +20,8 @@ const LibraryPage = () => {
   const navigate = useNavigate()
 
   const songs = useLiveQuery(async () => {
-    return await songsTable.toArray()
+    const songsList = await songsTable.toArray()
+    return songsList.filter((song: Song) => song.archivedAt === null)
   }, [])
 
   const tags = useLiveQuery(async () => {
@@ -35,10 +36,6 @@ const LibraryPage = () => {
 
   const newSongClick = () => {
     createNewSong()
-  }
-
-  const captureIdeaClick = () => {
-    navigate('/song/new')
   }
 
   const createNewSong = async () => {
@@ -56,7 +53,8 @@ const LibraryPage = () => {
       bpm: null,
       tuning: null,
       createdAt: new Date().toISOString(),
-      notes: null
+      notes: null,
+      archivedAt: null
     }
 
     try {
@@ -99,14 +97,7 @@ const LibraryPage = () => {
 
   return (
     <div className={styles.background}>
-      <Header
-        title="Song Library"
-        description="Your songs, words and melodies, together."
-        buttons={[
-          { title: '+ New song', variant: 'primary', onClick: newSongClick },
-          { title: 'Capture idea', variant: 'secondary', onClick: captureIdeaClick }
-        ]}
-      />
+      <Header title="Song Library" description="Your songs, words and melodies, together." />
 
       <section className={styles.grid_container}>
         <section className={styles.search_container}>
