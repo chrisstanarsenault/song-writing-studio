@@ -13,13 +13,13 @@
 }
 
 .primary {
-  background-color: #6746d8;
+  background-color: var(--color-violet);
   color: #fff;
 }
 
 .secondary {
-  background-color: #f0ebfc;
-  color: #6746d8;
+  background-color: var(--color-soft);
+  color: var(--color-violet);
 }
 
 .alert {

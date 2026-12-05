@@ -63,19 +63,19 @@
     .lyricsItem {
       padding: 16px;
       border-radius: 8px;
-      border: 1px solid #e0e0e0;
+      border: 1px solid var(--color-border);
       margin-bottom: 16px;
       background: #fff;
 
       &:nth-child(even) {
-        background: #f0ebfc;
+        background: var(--color-soft);
       }
     }
 
     .addAnotherSectionButton {
       width: 100%;
-      background: #f0ebfc;
-      color: #6746d8;
+      background: var(--color-soft);
+      color: var(--color-violet);
       border-radius: 8px;
       border: none;
       padding: 16px;
@@ -87,6 +87,6 @@
   width: 30%;
   background: #fff;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   padding: 16px;
 }

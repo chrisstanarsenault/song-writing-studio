@@ -7,7 +7,6 @@ import { GlobalButton } from '#globals/components/global-button/global-button.ts
 import { requestModalClose } from '#utils/request-modal-close'
 
 import type { Song, SongStatusType } from '#globals/types/global-types'
-import { songsTable } from '#lib/db.ts'
 import { updateSongDetails } from '#features/songs/song-data.ts'
 
 import styles from './edit-song-details-modal.module.css'

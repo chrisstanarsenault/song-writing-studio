@@ -1,5 +1,5 @@
 .background {
-  color: #202c43;
+  color: var(--color-text);
   height: 100%;
   width: 100%;
   display: flex;
@@ -23,24 +23,24 @@
 
 .search_container input {
   width: 100%;
-  color: #6746d8;
+  color: var(--color-violet);
   padding: 16px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   font-size: 16px;
   font-weight: 500;
 
   &::placeholder {
-    color: #6746d8;
+    color: var(--color-violet);
     font-weight: 500;
   }
 }
 
 .search_container select {
-  color: #6746d8;
+  color: var(--color-violet);
   padding: 16px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   font-size: 16px;
   font-weight: 500;
 
@@ -60,17 +60,17 @@
   flex-direction: column;
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   font-size: 20px;
   font-weight: 500;
   gap: 16px;
   background-color: #fff;
-  color: #596579;
+  color: var(--color-muted);
 
   & p {
     font-size: 36px;
     font-weight: 600;
-    color: #6746d8;
+    color: var(--color-violet);
   }
 }
 
@@ -99,7 +99,7 @@
   background-color: #fff;
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
 }
 
 .backup_container {
@@ -109,7 +109,7 @@
   background-color: #fff;
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   align-self: start;
 
   & h4 {
@@ -118,7 +118,7 @@
 
   & p {
     font-size: 16px;
-    color: #596579;
+    color: var(--color-muted);
   }
 }
 
@@ -132,7 +132,7 @@
 .content table th {
   font-size: 16px;
   font-weight: 500;
-  color: #596579;
+  color: var(--color-muted);
   padding-bottom: 16px;
 }
 
@@ -150,7 +150,7 @@
   }
 
   &:nth-child(2) {
-    color: #6746d8;
+    color: var(--color-violet);
   }
 }
 
