@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 
 import { songsTable } from '#lib/db.ts'
+import { restoreSong, deleteSong } from '#features/songs/song-data'
 
 import type { Song } from '#globals/types/global-types.tsx'
 
@@ -35,6 +36,25 @@ const ArchivePage = () => {
     return matchesSearch
   })
 
+  const handleRestore = async (songId: string) => {
+    try {
+      await restoreSong(songId)
+    } catch (error) {
+      toast.error('Error restoring song: ' + error)
+      console.error('Error restoring song: ' + error)
+      throw error
+    }
+  }
+
+  const handleDelete = async (songId: string) => {
+    try {
+      await deleteSong(songId)
+    } catch (error) {
+      toast.error('Error deleting song: ' + error)
+      console.error('Error deleting song: ' + error)
+      throw error
+    }
+  }
   return (
     <section className={styles.background}>
       <Header title="Archive" description="A place for songs you may return to." />
@@ -72,10 +92,10 @@ const ArchivePage = () => {
                 archivedAt={song.archivedAt ?? ''}
                 takes={song.takes}
                 onRestore={() => {
-                  console.log('restore')
+                  handleRestore(song.id)
                 }}
                 onDelete={() => {
-                  console.log('delete')
+                  handleDelete(song.id)
                 }}
               />
             ))
