@@ -29,6 +29,12 @@ const ArchivePage = () => {
     setSearchQuery(event.target.value)
   }
 
+  const filteredArchivedSongs = archivedSongs?.filter(song => {
+    const matchesSearch = song.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
+
+    return matchesSearch
+  })
+
   return (
     <section className={styles.background}>
       <Header title="Archive" description="A place for songs you may return to." />
@@ -55,10 +61,10 @@ const ArchivePage = () => {
         <p className={styles.archiveSongsCount}>3 archived songs</p>
 
         <div className={styles.archiveSongsList}>
-          {archivedSongs?.length === 0 ? (
+          {filteredArchivedSongs?.length === 0 ? (
             <div>No archived songs found</div>
           ) : (
-            archivedSongs?.map((song: Song) => (
+            filteredArchivedSongs?.map((song: Song) => (
               <ArchiveCard
                 key={song.id}
                 title={song.title}

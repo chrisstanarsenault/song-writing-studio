@@ -81,9 +81,6 @@ const LibraryPage = () => {
     const matchesStatus = selectedStatus === 'all' || song.status === selectedStatus
     const matchesTags = selectedTag === 'all' || song.tags.includes(selectedTag)
 
-    console.log(matchesSearch, matchesStatus, matchesTags)
-    console.log('song', song.title)
-
     return matchesSearch && matchesStatus && matchesTags
   })
 
