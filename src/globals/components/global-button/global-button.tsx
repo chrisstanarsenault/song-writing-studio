@@ -9,6 +9,7 @@ interface GlobalButtonProps {
   fullWidth?: boolean
   type?: 'button' | 'submit' | 'reset'
   textAlign?: 'left' | 'center' | 'right'
+  style?: React.CSSProperties
   onClick?: () => void
 }
 
@@ -19,11 +20,13 @@ export const GlobalButton = ({
   fullWidth,
   type = 'button',
   textAlign = 'center',
+  style = {},
   onClick
 }: GlobalButtonProps) => {
   return (
     <button
       className={`${styles.globalButton} ${styles[variant]} ${fullWidth ? styles.fullWidth : ''} ${styles[textAlign]}`}
+      style={style}
       disabled={disabled}
       onClick={onClick}
       type={type}

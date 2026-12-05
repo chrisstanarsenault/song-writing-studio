@@ -21,11 +21,40 @@
 .archivePageInfoItemTitle {
   font-size: 20px;
   font-weight: 600;
-  color: #6746d8;
+  color: var(--color-violet);
 }
 
 .archivePageInfoItemDescription {
   font-size: 16px;
   font-weight: 400;
-  color: #596579;
+  color: var(--color-muted);
+}
+
+.archiveSearchInput {
+  margin-top: 30px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #dce2ed;
+  background-color: #fff;
+  color: var(--color-text);
+}
+
+.archiveSongsContainer {
+  margin-top: 30px;
+  width: 100%;
+}
+
+.archiveSongsCount {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.archiveSongsList {
+  margin-top: 30px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }

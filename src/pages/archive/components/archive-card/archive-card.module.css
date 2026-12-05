@@ -1,0 +1,38 @@
+.archiveCard {
+  background-color: #fff;
+  width: 100%;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-grow: 1;
+}
+
+.archiveCardDetailsContainer {
+  display: flex;
+  gap: 20px;
+  flex-grow: 1;
+  justify-content: space-between;
+}
+.archiveCardDetailsItem {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.archiveCardTitle {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.archiveCardDetailsList {
+  display: flex;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.archiveCardButtonsContainer {
+  display: flex;
+  gap: 20px;
+}
