@@ -18,7 +18,8 @@ import {
   deleteSection,
   addSection,
   updateSection,
-  archiveSong
+  archiveSong,
+  restoreSong
 } from '#features/songs/song-data.ts'
 
 import type { LyricsSectionFormData } from '#globals/types/global-types.tsx'
@@ -152,8 +153,26 @@ const SongPage = () => {
     }
   }
 
-  const handleArchiveSong = (songId: string) => {
-    console.log('Archiving song', songId)
+  const handleArchiveSong = async (songId: string) => {
+    if (!song) return
+
+    try {
+      await archiveSong(songId)
+    } catch (error) {
+      toast.error('Failed to archive song')
+      console.log('Failed to archive song', error)
+    }
+  }
+
+  const handleRestoreSong = async (songId: string) => {
+    if (!song) return
+
+    try {
+      await restoreSong(songId)
+    } catch (error) {
+      toast.error('Failed to restore song')
+      console.log('Failed to restore song', error)
+    }
   }
 
   const details = useMemo(() => {
@@ -193,8 +212,12 @@ const SongPage = () => {
         description={song?.status || 'Ideas'}
         editIcon={true}
         archiveIcon={true}
-        archiveIconOnClick={() => {
+        isArchived={song?.archivedAt !== null}
+        archiveOnClick={() => {
           handleArchiveSong(song.id)
+        }}
+        restoreOnClick={() => {
+          handleRestoreSong(song.id)
         }}
         editIconOnClick={() => {
           setIsEditingDetails(!isEditingDetails)

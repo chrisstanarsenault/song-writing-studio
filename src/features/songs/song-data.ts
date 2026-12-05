@@ -38,7 +38,7 @@ export const archiveSong = async (songId: string): Promise<void> => {
   }
 }
 
-export const unarchiveSong = async (songId: string): Promise<void> => {
+export const restoreSong = async (songId: string): Promise<void> => {
   const now = new Date().toISOString()
 
   const updatedCount = await songsTable.update(songId, {

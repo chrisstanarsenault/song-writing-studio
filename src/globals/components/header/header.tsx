@@ -8,8 +8,10 @@ interface HeaderProps {
   description?: string
   editIcon?: boolean
   archiveIcon?: boolean
+  isArchived?: boolean
   editIconOnClick?: () => void
-  archiveIconOnClick?: () => void
+  archiveOnClick?: () => void
+  restoreOnClick?: () => void
 }
 
 const Header = ({
@@ -17,8 +19,10 @@ const Header = ({
   description,
   editIcon = false,
   archiveIcon = false,
+  isArchived = false,
   editIconOnClick,
-  archiveIconOnClick
+  archiveOnClick,
+  restoreOnClick
 }: HeaderProps) => {
   return (
     <section className={styles.header_container}>
@@ -32,13 +36,21 @@ const Header = ({
           )}
         </div>
 
-        {description && <h3>{description}</h3>}
+        <div className={styles.description_container}>
+          {description && <h3>{description}</h3>}
+          <span className={`${styles.archived_badge} ${isArchived ? styles.visible : ''}`}>Archived</span>
+        </div>
       </div>
 
       {archiveIcon && (
-        <button type="button" aria-label="Archive song" className={styles.archive_icon} onClick={archiveIconOnClick}>
+        <button
+          type="button"
+          aria-label="Archive song"
+          className={styles.archive_icon}
+          onClick={isArchived ? restoreOnClick : archiveOnClick}
+        >
           <FaArchive aria-hidden="true" />
-          Archive song
+          {isArchived ? 'Restore song' : 'Archive song'}
         </button>
       )}
     </section>
