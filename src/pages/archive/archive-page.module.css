@@ -1,5 +1,31 @@
 .background {
-  color: #202C43;
+  color: #202c43;
   height: 100%;
   width: 100%;
+}
+
+.archivePageInfoContainer {
+  padding: 30px;
+  background-color: #f0ebfc;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #dce2ed;
+}
+
+.archivePageInfoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.archivePageInfoItemTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: #6746d8;
+}
+
+.archivePageInfoItemDescription {
+  font-size: 16px;
+  font-weight: 400;
+  color: #596579;
 }
