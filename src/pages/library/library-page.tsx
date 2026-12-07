@@ -20,6 +20,7 @@ const LibraryPage = () => {
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedTag, setSelectedTag] = useState('all')
   const [isUploadBackupModalOpen, setIsUploadBackupModalOpen] = useState<boolean | null>(null)
+  const [isExporting, setIsExporting] = useState<boolean>(false)
 
   const navigate = useNavigate()
 
@@ -89,6 +90,14 @@ const LibraryPage = () => {
     setSelectedTag(event.target.value)
   }
 
+  if (!songs || !statuses || !tags) {
+    return (
+      <div>
+        <div>Loading your library...</div>
+      </div>
+    )
+  }
+
   const filteredSongs = songs?.filter(song => {
     const matchesSearch = song.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
     const matchesStatus = selectedStatus === 'all' || song.status === selectedStatus
@@ -97,16 +106,20 @@ const LibraryPage = () => {
     return matchesSearch && matchesStatus && matchesTags
   })
 
-  if (!songs || !statuses || !tags) {
-    return (
-      <div>
-        <div>Loading your library...</div>
-      </div>
-    )
-  }
   const handleBackup = async () => {
-    const { blob, filename } = await createBackup()
-    downloadFile(blob, filename)
+    if (isExporting) return
+
+    setIsExporting(true)
+
+    try {
+      const { blob, filename } = await createBackup()
+      downloadFile(blob, filename)
+    } catch (error) {
+      console.error('Error exporting backup: ' + error)
+      toast.error('Could not export backup. Please try again.')
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   const handleRestore = async (file: File): Promise<void> => {
@@ -116,6 +129,12 @@ const LibraryPage = () => {
 
   const openUploadBackupModal = () => {
     setIsUploadBackupModalOpen(true)
+  }
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setSelectedStatus('all')
+    setSelectedTag('all')
   }
 
   return (
@@ -131,7 +150,13 @@ const LibraryPage = () => {
             onChange={event => setSearchQuery(event.target.value)}
           />
 
-          <select id="status-select" name="status" aria-label="Status" onChange={handleStatusChange}>
+          <select
+            id="status-select"
+            name="status"
+            aria-label="Status"
+            onChange={handleStatusChange}
+            value={selectedStatus}
+          >
             <option value="all">All statuses</option>
             {statuses.map(status => (
               <option key={status.id} value={status.name}>
@@ -140,7 +165,7 @@ const LibraryPage = () => {
             ))}
           </select>
 
-          <select id="tags-select" name="tags" aria-label="Tags" onChange={handleTagChange}>
+          <select id="tags-select" name="tags" aria-label="Tags" onChange={handleTagChange} value={selectedTag}>
             <option value="all">All tags</option>
             {tags.map(tag => (
               <option key={tag.id} value={tag.name}>
@@ -169,7 +194,7 @@ const LibraryPage = () => {
 
         <section className={styles.content_container}>
           <section className={styles.content}>
-            {!songs.length ? (
+            {songs.length === 0 ? (
               <section className={styles.no_songs_container}>
                 <h4>No songs found</h4>
                 <p>Create a new song to get started.</p>
@@ -178,45 +203,57 @@ const LibraryPage = () => {
                   Create new song
                 </GlobalButton>
               </section>
-            ) : (
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Title</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Tags</th>
-                    <th scope="col">Last Edited</th>
-                    <th scope="col">Takes</th>
-                  </tr>
-                </thead>
+            ) : filteredSongs?.length === 0 ? (
+              <section className={styles.no_songs_container}>
+                <h4>No matching songs</h4>
+                <p>Try another search or clear your filters.</p>
 
-                <tbody className={styles.content_table_body}>
-                  {filteredSongs?.map(song => {
-                    return (
-                      <tr key={song.id} className={styles.content_table_row}>
-                        <td>
-                          <NavLink to={`/song/${song.id}`}>{song.title || 'Untitled song'}</NavLink>
-                        </td>
-                        <td>{song.status}</td>
-                        <td>{song.tags?.join(', ') || 'No tags'}</td>
-                        <td>{new Date(song.lastEdited).toLocaleDateString()}</td>
-                        <td>{takesBySong.get(song.id) ?? 0}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+                <GlobalButton onClick={clearFilters}>Clear filters</GlobalButton>
+              </section>
+            ) : (
+              <>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Title</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Tags</th>
+                      <th scope="col">Last Edited</th>
+                      <th scope="col">Takes</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className={styles.content_table_body}>
+                    {filteredSongs?.map(song => {
+                      return (
+                        <tr key={song.id} className={styles.content_table_row}>
+                          <td>
+                            <NavLink to={`/song/${song.id}`}>{song.title || 'Untitled song'}</NavLink>
+                          </td>
+                          <td>{song.status}</td>
+                          <td>{song.tags?.join(', ') || 'No tags'}</td>
+                          <td>{new Date(song.lastEdited).toLocaleDateString()}</td>
+                          <td>{takesBySong.get(song.id) ?? 0}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+
+                <GlobalButton variant="primary" onClick={newSongClick}>
+                  Create new song
+                </GlobalButton>
+              </>
             )}
-            <GlobalButton variant="primary" onClick={newSongClick}>
-              Create new song
-            </GlobalButton>
           </section>
 
           <section className={styles.backup_container}>
             <h4>Your library, safe</h4>
             <p>Keep a complete copy of your lyrics, notes and audio.</p>
 
-            <GlobalButton onClick={handleBackup}>Export backup</GlobalButton>
+            <GlobalButton onClick={handleBackup} disabled={isExporting}>
+              Export backup
+            </GlobalButton>
 
             <GlobalButton variant="secondary" onClick={openUploadBackupModal}>
               Import backup

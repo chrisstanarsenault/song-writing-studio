@@ -9,21 +9,26 @@ import type { Song } from '#globals/types/global-types.tsx'
 
 import Header from '#globals/components/header/header.tsx'
 import ArchiveCard from '#pages/archive/components/archive-card/archive-card'
+import { GlobalButton } from '#globals/components/global-button/global-button'
 
 import styles from './archive-page.module.css'
 
 const ArchivePage = () => {
   const [searchQuery, setSearchQuery] = useState('')
 
-  const archivedSongs = useLiveQuery(async () => {
+  const archiveResult = useLiveQuery(async () => {
     try {
-      const songList = await songsTable.toArray()
+      const songs = await songsTable.toArray()
 
-      return songList.filter((song: Song) => song.archivedAt !== null)
+      return {
+        status: 'success' as const,
+        items: songs.filter((song: Song) => song.archivedAt !== null)
+      }
     } catch (error) {
-      toast.error('Error fetching archived songs: ' + error)
       console.error('Error fetching archived songs: ' + error)
-      throw error
+      return {
+        status: 'error' as const
+      }
     }
   })
 
@@ -36,12 +41,21 @@ const ArchivePage = () => {
     takesBySong.set(recording.songId, count + 1)
   }
 
+  if (archiveResult === undefined) {
+    return <p role="status">Loading archive...</p>
+  }
+
+  if (archiveResult.status === 'error') {
+    return <p role="alert">Couldn’t load archived songs. Please reload to try again.</p>
+  }
+
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value)
   }
 
+  const archivedSongs = archiveResult.items
+
   const filteredArchivedSongs = archivedSongs?.filter(song => {
-    console.log('song takes', song)
     const matchesSearch = song.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
 
     return matchesSearch
@@ -53,7 +67,6 @@ const ArchivePage = () => {
     } catch (error) {
       toast.error('Error restoring song: ' + error)
       console.error('Error restoring song: ' + error)
-      throw error
     }
   }
 
@@ -63,9 +76,13 @@ const ArchivePage = () => {
     } catch (error) {
       toast.error('Error deleting song: ' + error)
       console.error('Error deleting song: ' + error)
-      throw error
     }
   }
+
+  const clearFilters = () => {
+    setSearchQuery('')
+  }
+
   return (
     <section className={styles.background}>
       <Header title="Archive" description="A place for songs you may return to." />
@@ -92,8 +109,14 @@ const ArchivePage = () => {
         <p className={styles.archiveSongsCount}>{filteredArchivedSongs?.length} archived songs</p>
 
         <div className={styles.archiveSongsList}>
-          {filteredArchivedSongs?.length === 0 ? (
+          {archivedSongs.length === 0 ? (
             <div>No archived songs found</div>
+          ) : filteredArchivedSongs?.length === 0 ? (
+            <section className={styles.no_songs_container}>
+              <p>No archived songs match your search.</p>
+
+              <GlobalButton onClick={clearFilters}>Clear filters</GlobalButton>
+            </section>
           ) : (
             filteredArchivedSongs?.map((song: Song) => (
               <ArchiveCard

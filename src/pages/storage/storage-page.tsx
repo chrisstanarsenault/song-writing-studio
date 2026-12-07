@@ -12,10 +12,22 @@ import styles from './storage-page.module.css'
 
 export default function StoragePage() {
   const [isUploadBackupModalOpen, setIsUploadBackupModalOpen] = useState<boolean | null>(null)
+  const [isExporting, setIsExporting] = useState<boolean>(false)
 
   const handleBackup = async () => {
-    const { blob, filename } = await createBackup()
-    downloadFile(blob, filename)
+    if (isExporting) return
+
+    setIsExporting(true)
+
+    try {
+      const { blob, filename } = await createBackup()
+      downloadFile(blob, filename)
+    } catch (error) {
+      console.error('Error exporting backup: ' + error)
+      toast.error('Could not export backup. Please try again.')
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   const handleRestore = async (file: File): Promise<void> => {
@@ -53,7 +65,9 @@ export default function StoragePage() {
             songs.
           </p>
 
-          <GlobalButton onClick={handleBackup}>Export complete backup</GlobalButton>
+          <GlobalButton onClick={handleBackup} disabled={isExporting}>
+            Export complete backup
+          </GlobalButton>
 
           <h4>Import a backup</h4>
           <p>Choose a backup to validate and review before anything is added to your library.</p>
