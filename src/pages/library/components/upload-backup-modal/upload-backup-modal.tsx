@@ -10,7 +10,7 @@ import styles from './upload-backup-modal.module.css'
 
 interface UploadBackupModalProps {
   onClose: () => void
-  onUpload: (file: File) => void
+  onUpload: (file: File) => Promise<void>
 }
 
 export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps) => {
@@ -77,7 +77,7 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
     const nextTarget = event.relatedTarget as HTMLElement
 
     if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
-      setIsDragging(true)
+      setIsDragging(false)
     }
   }
 
@@ -112,7 +112,7 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
                     {uploadedFile && <p>Selected: {uploadedFile.name}</p>}
                   </div>
 
-                  <GlobalButton type="submit" disabled={isSaving || !uploadedFile} onClick={() => handleSubmit}>
+                  <GlobalButton type="submit" disabled={isSaving || !uploadedFile}>
                     {isSaving ? 'Restoring backup...' : 'Restore Backup'}
                   </GlobalButton>
                 </form>

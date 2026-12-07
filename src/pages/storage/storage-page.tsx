@@ -19,16 +19,8 @@ export default function StoragePage() {
   }
 
   const handleRestore = async (file: File): Promise<void> => {
-    try {
-      setIsUploadBackupModalOpen(null)
-
-      await restoreBackup(file)
-    } catch (error) {
-      console.error('Failed to restore backup:', error)
-      toast.error('Failed to restore backup. Please try again.')
-    } finally {
-      setIsUploadBackupModalOpen(null)
-    }
+    await restoreBackup(file)
+    setIsUploadBackupModalOpen(false)
   }
 
   const openUploadBackupModal = () => {
