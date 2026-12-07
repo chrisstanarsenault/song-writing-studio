@@ -25,8 +25,8 @@ export const NavBar = () => {
           </li>
 
           <li>
-            <NavLink to="/settings" className={styles.nav_item}>
-              Settings
+            <NavLink to="/storage" className={styles.nav_item}>
+              Data & Storage
             </NavLink>
           </li>
         </ul>

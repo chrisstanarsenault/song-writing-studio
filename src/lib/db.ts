@@ -58,6 +58,11 @@ db.version(5).stores({}).upgrade(async transaction => {
   })
 })
 
+db.version(6).stores({
+  key: 'lastExportedAt',
+})
+
+
 export const songsTable = db.table<Song, string>('songs')
 export const songTagsTable = db.table<SongTag, string>('tags')
 export const songStatusesTable = db.table<SongStatus, string>('statuses')

@@ -86,3 +86,8 @@ export interface RecordingFormInput {
   durationSeconds: number
   blob: Blob
 }
+
+export interface AppSetting {
+  key: string
+  value: string
+}
