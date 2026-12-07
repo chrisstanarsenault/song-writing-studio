@@ -1,4 +1,3 @@
-import { Dexie } from 'dexie'
 import { db } from '#lib/db'
 import { exportDB, importInto } from 'dexie-export-import'
 

@@ -15,7 +15,7 @@ afterEach(async () => {
 
 test('rolls back recording metadata when saving audio fails', async () => {
   // Fail the second wrtie, after metadata has been added
-  const audioWrite = vi.spyOn(recordingAudioTable, 'add').mockImplementationOnce(async () => {
+  const audioWrite = vi.spyOn(recordingAudioTable, 'add').mockImplementationOnce(() => {
     throw new Error('Audio write failed')
   })
 

@@ -52,6 +52,7 @@ test('deletes a section and its attachments while perserving other data', async 
     notes: null,
     createdAt: timestamp,
     lastEdited: timestamp,
+    archivedAt: null,
   }
 
   await songsTable.add(song)

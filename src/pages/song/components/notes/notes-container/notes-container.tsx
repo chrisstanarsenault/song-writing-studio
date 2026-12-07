@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 
 import type { NoteFormInput, NotesDetails, CreateNoteInput, LyricsSection } from '#globals/types/global-types.tsx'
 
@@ -19,15 +20,10 @@ interface NotesContainerProps {
 
 export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesContainerProps) => {
   const [showNotesModal, setShowNotesModal] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [modalMode, setModalMode] = useState<{ mode: 'create' } | { mode: 'edit'; details: NoteFormInput }>({
     mode: 'create'
-  })
-  const [formData, setFormData] = useState<NoteFormInput>({
-    name: '',
-    content: ''
   })
 
   const handleSaveNote = async (input: NoteFormInput) => {
@@ -57,7 +53,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
       await deleteNote(id)
     } catch (error) {
       console.error('error deleting note:', error)
-      setError('Failed to delete note.')
+      toast.error('Failed to delete note.')
     } finally {
       setIsSaving(false)
     }
@@ -65,21 +61,18 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
 
   const handleOpenNotesModalForCreate = () => {
     setModalMode({ mode: 'create' })
-    setFormData({ name: '', content: '' })
     setSelectedNoteId(null)
     setShowNotesModal(true)
   }
 
   const handleOpenNotesModalForEdit = (id: string | null, input: NoteFormInput) => {
     setSelectedNoteId(id)
-    setFormData(input)
     setModalMode({ mode: 'edit', details: input })
     setShowNotesModal(true)
   }
 
   const handleCloseNotesModal = () => {
     setShowNotesModal(false)
-    setError(null)
   }
 
   return (

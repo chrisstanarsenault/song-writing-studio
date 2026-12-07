@@ -19,7 +19,6 @@ type NotesModalProps = {
 export const NotesModal = (props: NotesModalProps) => {
   const { mode, onSave, onEdit, onClose } = props
 
-  const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [formData, setFormData] = useState<NoteFormInput>(
     props.mode === 'edit'
@@ -49,8 +48,7 @@ export const NotesModal = (props: NotesModalProps) => {
     if (isSaving) return
 
     if (typeof formData.name !== 'string' || formData.name.trim() === '') {
-      console.error('error submitting form: name is missing')
-      setError('Please enter a name.')
+      toast.error('Please enter a name.')
       return
     }
 

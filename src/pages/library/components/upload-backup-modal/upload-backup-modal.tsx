@@ -18,7 +18,6 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
-  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const handleRequestModalClose = () => {
     requestModalClose({
@@ -36,11 +35,10 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
     const files = event.dataTransfer.files
 
     if (files.length !== 1) {
-      setUploadError('Choose one backup file.')
+      toast.error('Choose one backup file.')
       return
     }
 
-    setUploadError(null)
     setUploadedFile(files[0])
   }
 
@@ -50,8 +48,7 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
     if (isSaving) return
 
     if (!uploadedFile) {
-      console.error('error submitting file: file is missing')
-      setUploadError('Please select a file to upload.')
+      toast.error('Please select a file to upload.')
       return
     }
 
@@ -108,7 +105,6 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
                       accept=".json,application/json,text/json"
                       disabled={isSaving}
                       onChange={event => {
-                        setUploadError(null)
                         setUploadedFile(event.target.files?.[0] ?? null)
                       }}
                     />

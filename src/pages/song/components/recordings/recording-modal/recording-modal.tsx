@@ -39,7 +39,7 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     source: 'recorded',
     mimeType: '',
     durationSeconds: 0,
-    blob: null
+    blob: new Blob(['test audio'], { type: 'audio/webm' })
   })
 
   useEffect(() => {

@@ -8,12 +8,7 @@ import { RecordingCard } from '#pages/song/components/recordings/recording-card/
 
 import { addRecording, updateRecording, deleteRecording } from '#features/recordings/recording-data.ts'
 
-import type {
-  RecordingFormInput,
-  RecordingFormData,
-  RecordingDetails,
-  LyricsSection
-} from '#globals/types/global-types.tsx'
+import type { RecordingFormInput, RecordingDetails, LyricsSection } from '#globals/types/global-types.tsx'
 
 import styles from './recording-container.module.css'
 
