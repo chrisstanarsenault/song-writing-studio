@@ -78,7 +78,7 @@ const ArchivePage = () => {
       />
 
       <section className={styles.archiveSongsContainer}>
-        <p className={styles.archiveSongsCount}>3 archived songs</p>
+        <p className={styles.archiveSongsCount}>{filteredArchivedSongs?.length} archived songs</p>
 
         <div className={styles.archiveSongsList}>
           {filteredArchivedSongs?.length === 0 ? (
