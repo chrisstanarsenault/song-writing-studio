@@ -206,6 +206,9 @@ const LibraryPage = () => {
                 </tbody>
               </table>
             )}
+            <GlobalButton variant="primary" onClick={newSongClick}>
+              Create new song
+            </GlobalButton>
           </section>
 
           <section className={styles.backup_container}>
