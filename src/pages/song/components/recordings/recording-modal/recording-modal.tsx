@@ -17,6 +17,7 @@ type RecordingModalProps = {
   onClose: () => void
 }
 type RecordingStatus = 'idle' | 'requesting' | 'recording' | 'stopping' | 'preview' | 'error'
+type RecordingDraft = Omit<RecordingFormInput, 'blob'> & { blob: Blob | null }
 
 interface RecorderControls {
   start: () => void
@@ -27,28 +28,46 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   const recorderRef = useRef<RecorderControls | null>(null)
   const startedAtRef = useRef<number | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const mountedRef = useRef(false)
 
   const [status, setStatus] = useState<RecordingStatus>('idle')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [recordingDuration, setRecordingDuration] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
-  const [formData, setFormData] = useState<RecordingFormInput>({
+  const [formData, setFormData] = useState<RecordingDraft>({
     name: '',
     songId: songId,
     sectionId: sectionId,
     source: 'recorded',
     mimeType: '',
     durationSeconds: 0,
-    blob: new Blob(['test audio'], { type: 'audio/webm' })
+    blob: null
   })
 
   useEffect(() => {
+    mountedRef.current = true
+
     return () => {
+      mountedRef.current = false
+
       if (timerRef.current !== null) {
         clearInterval(timerRef.current)
+        timerRef.current = null
       }
+
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      streamRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (!previewUrl) return
+
+    return () => {
+      URL.revokeObjectURL(previewUrl)
+    }
+  }, [previewUrl])
 
   const titleId = useId()
 
@@ -67,9 +86,16 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     })
   }
 
-  const setupAudioRecorder = async (): Promise<RecorderControls> => {
+  const setupAudioRecorder = async (): Promise<RecorderControls | null> => {
     // 1. Request microphone access from the user
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+
+    if (!mountedRef.current) {
+      stream.getTracks().forEach(track => track.stop())
+      return null
+    }
+
+    streamRef.current = stream
 
     // 2. Initialize the MediaRecorder with the audio stream
     const mediaRecorder = new MediaRecorder(stream)
@@ -135,11 +161,18 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     try {
       const controls = await setupAudioRecorder()
 
+      if (!controls || !mountedRef.current) return
+
       recorderRef.current = controls
       controls.start()
 
       setStatus('recording')
     } catch (error) {
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+
+      if (!mountedRef.current) return
+
       console.error('Error starting recording:', error)
       setStatus('error')
       toast.error("Couldn't start recording.  Check microphone access.")
@@ -195,6 +228,8 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
     } catch (error) {
       console.error('error submitting form:', error)
       toast.error('Failed to save recording.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
