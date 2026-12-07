@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 
-import { songsTable } from '#lib/db.ts'
+import { songsTable, recordingDetailsTable } from '#lib/db.ts'
 import { restoreSong, deleteSong } from '#features/songs/song-data'
 
 import type { Song } from '#globals/types/global-types.tsx'
@@ -18,6 +18,7 @@ const ArchivePage = () => {
   const archivedSongs = useLiveQuery(async () => {
     try {
       const songList = await songsTable.toArray()
+
       return songList.filter((song: Song) => song.archivedAt !== null)
     } catch (error) {
       toast.error('Error fetching archived songs: ' + error)
@@ -26,11 +27,21 @@ const ArchivePage = () => {
     }
   })
 
+  const recordings = useLiveQuery(() => recordingDetailsTable.toArray(), [])
+
+  const takesBySong = new Map<string, number>()
+
+  for (const recording of recordings ?? []) {
+    const count = takesBySong.get(recording.songId) ?? 0
+    takesBySong.set(recording.songId, count + 1)
+  }
+
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value)
   }
 
   const filteredArchivedSongs = archivedSongs?.filter(song => {
+    console.log('song takes', song)
     const matchesSearch = song.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
 
     return matchesSearch
@@ -90,7 +101,7 @@ const ArchivePage = () => {
                 title={song.title}
                 tags={song.tags}
                 archivedAt={song.archivedAt ?? ''}
-                takes={song.takes}
+                takes={takesBySong.get(song.id) ?? 0}
                 onRestore={() => {
                   handleRestore(song.id)
                 }}

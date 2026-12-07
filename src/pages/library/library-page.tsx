@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 
-import { songsTable, songTagsTable, songStatusesTable } from '#lib/db.ts'
+import { songsTable, songTagsTable, songStatusesTable, recordingDetailsTable } from '#lib/db.ts'
 import { createBackup, restoreBackup } from '#features/backups/backups-data'
 import { downloadFile } from '#utils/download-file'
 
@@ -37,6 +37,15 @@ const LibraryPage = () => {
     const statusList = await songStatusesTable.toArray()
     return statusList.map((status: SongStatus) => status)
   }, [])
+
+  const recordings = useLiveQuery(() => recordingDetailsTable.toArray(), [])
+
+  const takesBySong = new Map<string, number>()
+
+  for (const recording of recordings ?? []) {
+    const count = takesBySong.get(recording.songId) ?? 0
+    takesBySong.set(recording.songId, count + 1)
+  }
 
   const newSongClick = () => {
     createNewSong()
@@ -191,7 +200,7 @@ const LibraryPage = () => {
                         <td>{song.status}</td>
                         <td>{song.tags?.join(', ') || 'No tags'}</td>
                         <td>{new Date(song.lastEdited).toLocaleDateString()}</td>
-                        <td>{song.takes}</td>
+                        <td>{takesBySong.get(song.id) ?? 0}</td>
                       </tr>
                     )
                   })}
