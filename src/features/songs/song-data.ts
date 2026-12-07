@@ -58,13 +58,13 @@ export const deleteSong = async (songId: string): Promise<void> => {
     if (!song) return
 
     const recordings = await recordingDetailsTable.where('songId').equals(songId).toArray()
-    const notes = await notesTable.where('songId').equals('songId').toArray()
+    const notes = await notesTable.where('songId').equals(songId).toArray()
 
     const recordingIds = recordings.map(recording => recording.id)
     const noteIds = notes.map(note => note.id)
 
     await recordingAudioTable.bulkDelete(recordingIds)
-    await recordingAudioTable.bulkDelete(recordingIds)
+    await recordingDetailsTable.bulkDelete(recordingIds)
     await notesTable.bulkDelete(noteIds)
     await songsTable.delete(songId)
   })
