@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router'
 import App from './App'
 import LibraryPage from './pages/library/library-page'
 import ArchivePage from './pages/archive/archive-page'
-import SettingsPage from './pages/settings/settings-page'
+import StoragePage from './pages/storage/storage-page'
 import SongPage from './pages/song/song-page'
 
 export const routes: RouteObject[] = [
@@ -20,8 +20,8 @@ export const routes: RouteObject[] = [
         element: <ArchivePage />
       },
       {
-        path: '/settings',
-        element: <SettingsPage />
+        path: '/storage',
+        element: <StoragePage />
       },
       {
         path: '/song/:songId',
