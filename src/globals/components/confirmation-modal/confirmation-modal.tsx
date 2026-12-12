@@ -43,7 +43,7 @@ export const ConfirmationModal = ({
         <p className={styles.message}>{message}</p>
 
         <div className={styles.actionButtonContainer}>
-          <GlobalButton onClick={handleConfirm} disabled={isPending} fullWidth textAlign="center" isPending={true}>
+          <GlobalButton onClick={handleConfirm} disabled={isPending} fullWidth textAlign="center" isPending={isPending}>
             {confirmLabel}
           </GlobalButton>
 

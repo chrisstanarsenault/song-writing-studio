@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 
+import { requestModalClose } from '#utils/request-modal-close'
+
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
-
-import { requestModalClose } from '#utils/request-modal-close'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './upload-backup-modal.module.css'
 
@@ -18,8 +19,14 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
+  const [isConfirmingClose, setIsConfirmingClose] = useState(false)
 
   const handleRequestModalClose = () => {
+    if (uploadedFile) {
+      setIsConfirmingClose(true)
+      return
+    }
+
     requestModalClose({
       onClose: onClose,
       hasUnsavedChanges: uploadedFile !== null && !hasSubmitted,
@@ -109,7 +116,7 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
                       }}
                     />
 
-                    {uploadedFile && <p>Selected: {uploadedFile.name}</p>}
+                    {uploadedFile && <p>Selected: {uploadedFile?.name}</p>}
                   </div>
 
                   <GlobalButton type="submit" disabled={isSaving || !uploadedFile}>
@@ -121,6 +128,21 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
           </div>
         </div>
       </section>
+
+      {isConfirmingClose && (
+        <ConfirmationModal
+          title="Discard backup file"
+          message="Are you sure you want to discard this backup file and close?"
+          confirmLabel="Discard it"
+          cancelLabel="Cancel"
+          isPending={isSaving}
+          onConfirm={() => {
+            onClose()
+            setIsConfirmingClose(false)
+          }}
+          onCancel={() => setIsConfirmingClose(false)}
+        />
+      )}
     </Modal>
   )
 }
