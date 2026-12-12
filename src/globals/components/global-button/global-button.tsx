@@ -1,3 +1,4 @@
+import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 import styles from './global-button.module.css'
 
 type Variant = 'primary' | 'secondary' | 'alert'
@@ -10,6 +11,7 @@ interface GlobalButtonProps {
   type?: 'button' | 'submit' | 'reset'
   textAlign?: 'left' | 'center' | 'right'
   style?: React.CSSProperties
+  isPending?: boolean
   onClick?: () => void
 }
 
@@ -21,6 +23,7 @@ export const GlobalButton = ({
   type = 'button',
   textAlign = 'center',
   style = {},
+  isPending,
   onClick
 }: GlobalButtonProps) => {
   return (
@@ -31,7 +34,7 @@ export const GlobalButton = ({
       onClick={onClick}
       type={type}
     >
-      {children}
+      {isPending ? <AiOutlineLoading3Quarters className={styles.loadingIcon} /> : children}
     </button>
   )
 }

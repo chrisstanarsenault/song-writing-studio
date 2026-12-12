@@ -1,0 +1,19 @@
+.confirmationModalContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.message {
+  font-size: 18px;
+}
+
+.actionButtonContainer {
+  display: flex;
+  gap: 1rem;
+}

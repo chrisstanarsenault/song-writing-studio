@@ -5,10 +5,23 @@
   border: none;
   text-align: left;
   font-weight: 500;
+  display: flex;
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  &.center {
+    justify-content: center;
+  }
+
+  &.right {
+    justify-content: flex-end;
+  }
+
+  &.left {
+    justify-content: flex-start;
   }
 }
 
@@ -31,14 +44,17 @@
   width: 100%;
 }
 
-.left {
-  text-align: left;
+.loadingIcon {
+  animation: spin 1s linear infinite;
+  font-size: 24px;
+  font-weight: 500;
 }
 
-.center {
-  text-align: center;
-}
-
-.right {
-  text-align: right;
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
