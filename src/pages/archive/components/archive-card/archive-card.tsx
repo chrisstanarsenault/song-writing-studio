@@ -41,6 +41,7 @@ const ArchiveCard = ({ title, tags, archivedAt, takes, onRestore, onDelete }: Ar
         <GlobalButton onClick={onRestore} style={{ width: '180px' }}>
           Restore
         </GlobalButton>
+
         <GlobalButton variant="secondary" onClick={onDelete} style={{ width: '180px' }}>
           Delete
         </GlobalButton>

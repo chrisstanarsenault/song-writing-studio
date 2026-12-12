@@ -10,11 +10,14 @@ import type { Song } from '#globals/types/global-types.tsx'
 import Header from '#globals/components/header/header.tsx'
 import ArchiveCard from '#pages/archive/components/archive-card/archive-card'
 import { GlobalButton } from '#globals/components/global-button/global-button'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './archive-page.module.css'
 
 const ArchivePage = () => {
   const [searchQuery, setSearchQuery] = useState('')
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [songIdToDelete, setSongIdToDelete] = useState<string | null>(null)
 
   const archiveResult = useLiveQuery(async () => {
     try {
@@ -70,9 +73,17 @@ const ArchivePage = () => {
     }
   }
 
+  const handleRequestDelete = (songId: string) => {
+    setSongIdToDelete(songId)
+    setIsConfirmingDelete(true)
+  }
+
   const handleDelete = async (songId: string) => {
+    setIsConfirmingDelete(false)
+
     try {
       await deleteSong(songId)
+      setSongIdToDelete(null)
     } catch (error) {
       toast.error('Error deleting song: ' + error)
       console.error('Error deleting song: ' + error)
@@ -129,13 +140,24 @@ const ArchivePage = () => {
                   handleRestore(song.id)
                 }}
                 onDelete={() => {
-                  handleDelete(song.id)
+                  handleRequestDelete(song.id)
                 }}
               />
             ))
           )}
         </div>
       </section>
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete song"
+          message="Are you sure you want to delete this song? This will permanently remove it from your library."
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
+          onConfirm={() => handleDelete(songIdToDelete ?? '')}
+          onCancel={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </section>
   )
 }
