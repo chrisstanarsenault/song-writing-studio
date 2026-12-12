@@ -12,6 +12,7 @@ interface GlobalButtonProps {
   textAlign?: 'left' | 'center' | 'right'
   style?: React.CSSProperties
   isPending?: boolean
+  dataInitialFocus?: boolean
   onClick?: () => void
 }
 
@@ -24,15 +25,17 @@ export const GlobalButton = ({
   textAlign = 'center',
   style = {},
   isPending,
+  dataInitialFocus: initialFocus,
   onClick
 }: GlobalButtonProps) => {
   return (
     <button
       className={`${styles.globalButton} ${styles[variant]} ${fullWidth ? styles.fullWidth : ''} ${styles[textAlign]}`}
       style={style}
-      disabled={disabled}
+      disabled={disabled || isPending}
       onClick={onClick}
       type={type}
+      data-initial-focus={initialFocus ? '' : undefined}
     >
       {isPending ? <AiOutlineLoading3Quarters className={styles.loadingIcon} /> : children}
     </button>

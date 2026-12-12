@@ -23,6 +23,11 @@
   &.left {
     justify-content: flex-start;
   }
+
+  &:focus {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
 }
 
 .primary {

@@ -48,7 +48,7 @@ export const ConfirmationModal = ({
           </GlobalButton>
 
           <GlobalButton
-            data-initial-focus
+            dataInitialFocus
             variant="alert"
             onClick={handleCancel}
             disabled={isPending}
