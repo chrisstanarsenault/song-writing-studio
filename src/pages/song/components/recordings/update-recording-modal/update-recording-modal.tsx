@@ -1,10 +1,9 @@
 import { useId, useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './update-recording-modal.module.css'
 
@@ -22,6 +21,7 @@ type UpdateRecordingModalProps = {
 
 export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }: UpdateRecordingModalProps) => {
   const [isSaving, setIsSaving] = useState(false)
+  const [isConfirmingClose, setIsConfirmingClose] = useState(false)
   const [formData, setFormData] = useState<UpdateRecordingFormInput>({
     name: name || '',
     sectionId: sectionId
@@ -32,11 +32,12 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   const isFormDirty = formData.name !== name
 
   const handleRequestModalClose = () => {
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: isFormDirty,
-      message: 'Discard this recording and close?'
-    })
+    if (isFormDirty) {
+      setIsConfirmingClose(true)
+      return
+    }
+
+    onClose()
   }
 
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -85,6 +86,17 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
           </GlobalButton>
         </form>
       </div>
+
+      {isConfirmingClose && (
+        <ConfirmationModal
+          title="Discard recording"
+          message="Are you sure you want to discard this recording update and close? Any changes you made will be lost."
+          confirmLabel="Discard changes"
+          cancelLabel="Continue editing"
+          onConfirm={() => onClose()}
+          onCancel={() => setIsConfirmingClose(false)}
+        />
+      )}
     </Modal>
   )
 }
