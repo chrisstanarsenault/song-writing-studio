@@ -12,6 +12,9 @@ interface ModalProps {
   onClose: () => void
 }
 
+let openModalCount = 0
+let originalBodyOverflow = ''
+
 export const Modal = ({ children, titleId, isPending, onClose }: ModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -19,16 +22,25 @@ export const Modal = ({ children, titleId, isPending, onClose }: ModalProps) => 
     const dialog = dialogRef.current
     if (!dialog) return
 
-    const previousOverflow = document.body.style.overflow
-
     dialog.showModal()
-    document.body.style.overflow = 'hidden'
+
+    if (openModalCount === 0) {
+      originalBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    }
+
+    openModalCount += 1
 
     dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
 
     return () => {
       dialog.close()
-      document.body.style.overflow = previousOverflow
+
+      openModalCount -= 1
+
+      if (openModalCount === 0) {
+        document.body.style.overflow = originalBodyOverflow
+      }
     }
   }, [])
 
