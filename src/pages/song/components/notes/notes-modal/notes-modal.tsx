@@ -3,8 +3,6 @@ import { toast } from 'react-toastify'
 
 import type { NoteFormInput } from '#globals/types/global-types'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
 import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'

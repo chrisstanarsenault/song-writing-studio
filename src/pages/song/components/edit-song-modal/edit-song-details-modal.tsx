@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import type { Song, SongStatusType } from '#globals/types/global-types'
 import { updateSongDetails } from '#features/songs/song-data.ts'
 
@@ -46,11 +44,7 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
       return
     }
 
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: isFormDirty,
-      message: 'Discard this song and close?'
-    })
+    onClose()
   }
   const handleAddTag = (tag: string) => {
     if (!tag) return

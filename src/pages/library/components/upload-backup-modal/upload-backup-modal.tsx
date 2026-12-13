@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
@@ -27,11 +25,7 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
       return
     }
 
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: uploadedFile !== null && !hasSubmitted,
-      message: 'Discard this file and close?'
-    })
+    onClose()
   }
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {

@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import type { LyricsSection } from '#globals/types/global-types.tsx'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal.tsx'
