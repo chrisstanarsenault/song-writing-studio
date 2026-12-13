@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 
+import { addRecording, updateRecording, deleteRecording } from '#features/recordings/recording-data.ts'
+import type { RecordingFormInput, RecordingDetails, LyricsSection } from '#globals/types/global-types.tsx'
+
 import { GlobalButton } from '#globals/components/global-button/global-button'
 import { RecordingModal } from '#pages/song/components/recordings/recording-modal/recording-modal'
 import { UpdateRecordingModal } from '#pages/song/components/recordings/update-recording-modal/update-recording-modal'
 import { RecordingCard } from '#pages/song/components/recordings/recording-card/recording-card'
-
-import { addRecording, updateRecording, deleteRecording } from '#features/recordings/recording-data.ts'
-
-import type { RecordingFormInput, RecordingDetails, LyricsSection } from '#globals/types/global-types.tsx'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './recording-container.module.css'
 
@@ -32,6 +32,8 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
   const [recordingModalIsOpen, setRecordingModalIsOpen] = useState(false)
   const [updateRecordingModalIsOpen, setUpdateRecordingModalIsOpen] = useState(false)
   const [updateRecordingDetails, setUpdateRecordingDetails] = useState<UpdateRecordingDetails | null>(null)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [recordingIdToDelete, setRecordingIdToDelete] = useState<string | null>(null)
 
   const handleSaveRecording = async (formData: RecordingFormInput) => {
     if (!songId) throw new Error('Song not found')
@@ -52,6 +54,11 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
     await updateRecording(updateRecordingDetails.id, formData)
     setUpdateRecordingModalIsOpen(false)
     setUpdateRecordingDetails(null)
+  }
+
+  const requestDeleteRecording = (id: string) => {
+    setRecordingIdToDelete(id)
+    setIsConfirmingDelete(true)
   }
 
   const handleDeleteRecording = async (id: string) => {
@@ -82,7 +89,7 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
                 recording={recording}
                 sectionTitle={sectionTitle}
                 handleOnEdit={openUpdateRecordingModal}
-                handleOnRemove={handleDeleteRecording}
+                handleOnRemove={requestDeleteRecording}
               />
             )
           })
@@ -110,6 +117,17 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
           sectionId={updateRecordingDetails?.id || null}
           onClose={() => setUpdateRecordingModalIsOpen(false)}
           handleSubmit={event => handleUpdateRecordingDetails(event as UpdateRecordingFormInput)}
+        />
+      )}
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete recording"
+          message="Are you sure you want to delete this recording? This will permanently remove it from your song."
+          confirmLabel="Delete recording"
+          cancelLabel="Cancel"
+          onConfirm={() => handleDeleteRecording(recordingIdToDelete ?? '')}
+          onCancel={() => setIsConfirmingDelete(false)}
         />
       )}
     </section>
