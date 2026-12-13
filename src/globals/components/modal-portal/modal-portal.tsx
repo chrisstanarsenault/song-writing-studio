@@ -8,10 +8,11 @@ import styles from './modal-portal.module.css'
 interface ModalProps {
   children: ReactNode
   titleId: string
+  isPending?: boolean
   onClose: () => void
 }
 
-export const Modal = ({ children, titleId, onClose }: ModalProps) => {
+export const Modal = ({ children, titleId, isPending, onClose }: ModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -45,10 +46,17 @@ export const Modal = ({ children, titleId, onClose }: ModalProps) => {
       aria-labelledby={titleId}
       onCancel={event => {
         event.preventDefault()
+        if (isPending) return
         onClose()
       }}
     >
-      <button type="button" aria-label="Close dialog" onClick={onClose} className={styles.modalCloseButton}>
+      <button
+        type="button"
+        aria-label="Close dialog"
+        disabled={isPending}
+        onClick={!isPending ? onClose : undefined}
+        className={styles.modalCloseButton}
+      >
         <IoClose aria-hidden="true" />
       </button>
 

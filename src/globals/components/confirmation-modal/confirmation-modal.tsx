@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 import { GlobalButton } from '#globals/components/global-button/global-button'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal'
@@ -23,18 +25,24 @@ export const ConfirmationModal = ({
   onConfirm,
   onCancel
 }: ConfirmationModalProps) => {
+  const titleId = useId()
+
   const handleConfirm = () => {
+    if (isPending) return
     onConfirm()
   }
 
   const handleCancel = () => {
+    if (isPending) return
     onCancel?.()
   }
 
   return (
-    <Modal onClose={handleCancel} titleId={title}>
+    <Modal onClose={handleCancel} titleId={titleId}>
       <section className={styles.confirmationModalContainer}>
-        <h2 className={styles.title}>{title}</h2>
+        <h2 id={titleId} className={styles.title}>
+          {title}
+        </h2>
 
         <p className={styles.message}>{message}</p>
 
