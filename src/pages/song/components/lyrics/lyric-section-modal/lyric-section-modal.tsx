@@ -3,10 +3,11 @@ import { toast } from 'react-toastify'
 
 import { requestModalClose } from '#utils/request-modal-close'
 
+import type { LyricsSection } from '#globals/types/global-types.tsx'
+
 import { Modal } from '#globals/components/modal-portal/modal-portal.tsx'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
-
-import type { LyricsSection } from '#globals/types/global-types.tsx'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './lyric-section-modal.module.css'
 
@@ -23,10 +24,9 @@ interface LyricsSectionModalProps {
 export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: LyricsSectionModalProps) => {
   const titleId = useId()
 
-  console.log('titleId', titleId)
-
   const [isSaving, setIsSaving] = useState(false)
   const [selectedChord, setSelectedChord] = useState<string>('')
+  const [isConfirmingClose, setIsConfirmingClose] = useState(false)
   const [formData, setFormData] = useState<LyricsSectionFormData>(() => ({
     id: sectionDetails.id ?? crypto.randomUUID(),
     title: sectionDetails.title ?? '',
@@ -40,11 +40,12 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
       formData.chords !== sectionDetails.chords ||
       formData.lyrics !== sectionDetails.lyrics
 
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: isFormDirty,
-      message: 'Discard this section and close?'
-    })
+    if (isFormDirty) {
+      setIsConfirmingClose(true)
+      return
+    }
+
+    onClose()
   }
 
   const handleAddChord = (chord: string) => {
@@ -156,6 +157,17 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
           </GlobalButton>
         </form>
       </div>
+
+      {isConfirmingClose && (
+        <ConfirmationModal
+          title="Discard section"
+          message="Are you sure you want to discard this section and close? Any changes you made will be lost."
+          confirmLabel="Discard"
+          cancelLabel="Continue editing"
+          onConfirm={() => onClose()}
+          onCancel={() => setIsConfirmingClose(false)}
+        />
+      )}
     </Modal>
   )
 }

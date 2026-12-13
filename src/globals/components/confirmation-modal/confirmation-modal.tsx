@@ -1,5 +1,3 @@
-import React, { useState } from 'react'
-
 import { GlobalButton } from '#globals/components/global-button/global-button'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal'
@@ -12,7 +10,6 @@ interface ConfirmationModalProps {
   confirmLabel: string
   cancelLabel?: string
   isPending?: boolean
-  error?: string | null
   onConfirm: () => void
   onCancel?: () => void
 }
@@ -23,7 +20,6 @@ export const ConfirmationModal = ({
   confirmLabel,
   cancelLabel,
   isPending,
-  error,
   onConfirm,
   onCancel
 }: ConfirmationModalProps) => {
@@ -43,19 +39,19 @@ export const ConfirmationModal = ({
         <p className={styles.message}>{message}</p>
 
         <div className={styles.actionButtonContainer}>
-          <GlobalButton onClick={handleConfirm} disabled={isPending} fullWidth textAlign="center" isPending={isPending}>
-            {confirmLabel}
-          </GlobalButton>
-
           <GlobalButton
             dataInitialFocus
-            variant="alert"
             onClick={handleCancel}
             disabled={isPending}
             fullWidth
+            textAlign="center"
             isPending={isPending}
           >
             {cancelLabel}
+          </GlobalButton>
+
+          <GlobalButton variant="alert" onClick={handleConfirm} disabled={isPending} fullWidth isPending={isPending}>
+            {confirmLabel}
           </GlobalButton>
         </div>
       </section>
