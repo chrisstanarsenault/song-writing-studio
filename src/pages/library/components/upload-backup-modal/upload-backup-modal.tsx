@@ -89,45 +89,47 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
   }
 
   return (
-    <Modal titleId="upload-backup-modal" onClose={handleRequestModalClose}>
-      <section className={styles.modalOuterContainer}>
-        <div className={styles.modalInnerContainer}>
-          <div className={styles.modalUploadFileContainer}>
-            <h3 id="upload-backup-modal">Upload Backup</h3>
+    <>
+      <Modal titleId="upload-backup-modal" onClose={handleRequestModalClose}>
+        <section className={styles.modalOuterContainer}>
+          <div className={styles.modalInnerContainer}>
+            <div className={styles.modalUploadFileContainer}>
+              <h3 id="upload-backup-modal">Upload Backup</h3>
 
-            <div className={styles.modalUploadFileContent}>
-              <div className={styles.modalUploadFileContentItem}>
-                <form onSubmit={handleSubmit} className={styles.modalUploadFileContentForm}>
-                  <div
-                    className={`${styles.dropZone} ${isDragging ? styles.dragging : ''}`}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                  >
-                    <p>Drop your backup file here, or choose a file.</p>
+              <div className={styles.modalUploadFileContent}>
+                <div className={styles.modalUploadFileContentItem}>
+                  <form onSubmit={handleSubmit} className={styles.modalUploadFileContentForm}>
+                    <div
+                      className={`${styles.dropZone} ${isDragging ? styles.dragging : ''}`}
+                      onDragOver={handleDragOver}
+                      onDragLeave={handleDragLeave}
+                      onDrop={handleDrop}
+                    >
+                      <p>Drop your backup file here, or choose a file.</p>
 
-                    <input
-                      id="backup-file"
-                      type="file"
-                      accept=".json,application/json,text/json"
-                      disabled={isSaving}
-                      onChange={event => {
-                        setUploadedFile(event.target.files?.[0] ?? null)
-                      }}
-                    />
+                      <input
+                        id="backup-file"
+                        type="file"
+                        accept=".json,application/json,text/json"
+                        disabled={isSaving}
+                        onChange={event => {
+                          setUploadedFile(event.target.files?.[0] ?? null)
+                        }}
+                      />
 
-                    {uploadedFile && <p>Selected: {uploadedFile?.name}</p>}
-                  </div>
+                      {uploadedFile && <p>Selected: {uploadedFile?.name}</p>}
+                    </div>
 
-                  <GlobalButton type="submit" disabled={isSaving || !uploadedFile}>
-                    {isSaving ? 'Restoring backup...' : 'Restore Backup'}
-                  </GlobalButton>
-                </form>
+                    <GlobalButton type="submit" disabled={isSaving || !uploadedFile}>
+                      {isSaving ? 'Restoring backup...' : 'Restore Backup'}
+                    </GlobalButton>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
@@ -143,6 +145,6 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
           onCancel={() => setIsConfirmingClose(false)}
         />
       )}
-    </Modal>
+    </>
   )
 }

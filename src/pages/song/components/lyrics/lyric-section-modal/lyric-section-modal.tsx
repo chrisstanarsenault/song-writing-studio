@@ -86,78 +86,80 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
   }
 
   return (
-    <Modal titleId={titleId} onClose={handleRequestModalClose}>
-      <div className={styles.newLyricModalContentContainer}>
-        <h3 id={titleId}>{mode === 'create' ? 'New Section' : 'Edit Section'}</h3>
+    <>
+      <Modal titleId={titleId} onClose={handleRequestModalClose}>
+        <div className={styles.newLyricModalContentContainer}>
+          <h3 id={titleId}>{mode === 'create' ? 'New Section' : 'Edit Section'}</h3>
 
-        <form className={styles.newLyricModalForm} onSubmit={handleSubmit}>
-          <div className={styles.newLyricModalFormItem}>
-            <label htmlFor="title">Section Title</label>
-            <input
-              data-initial-focus
-              autoFocus
-              type="text"
-              id="title"
-              name="title"
-              placeholder="Verse, Chorus, etc."
-              value={formData.title ?? ''}
-              onChange={event => setFormData({ ...formData, title: event.target.value })}
-            />
-          </div>
+          <form className={styles.newLyricModalForm} onSubmit={handleSubmit}>
+            <div className={styles.newLyricModalFormItem}>
+              <label htmlFor="title">Section Title</label>
+              <input
+                data-initial-focus
+                autoFocus
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Verse, Chorus, etc."
+                value={formData.title ?? ''}
+                onChange={event => setFormData({ ...formData, title: event.target.value })}
+              />
+            </div>
 
-          <div className={styles.newLyricModalFormItem}>
-            <label htmlFor="chords">Section chords</label>
-
-            <div className={styles.newLyricModalFormItemChordsContainer}>
-              <div className={styles.newLyricModalFormItemChordsInput}>
-                <input
-                  type="text"
-                  id="chords"
-                  name="chords"
-                  placeholder="Add a chord name and press Add Chord"
-                  value={selectedChord}
-                  onChange={event => setSelectedChord(event.target.value)}
-                />
-
-                <GlobalButton type="button" variant="primary" onClick={() => handleAddChord(selectedChord)}>
-                  Add chord
-                </GlobalButton>
-              </div>
+            <div className={styles.newLyricModalFormItem}>
+              <label htmlFor="chords">Section chords</label>
 
               <div className={styles.newLyricModalFormItemChordsContainer}>
-                {formData.chords?.map((chord, indexToRemove) => (
-                  <div key={chord} className={styles.newLyricModalFormItemChordTag}>
-                    <p>{chord}</p>
+                <div className={styles.newLyricModalFormItemChordsInput}>
+                  <input
+                    type="text"
+                    id="chords"
+                    name="chords"
+                    placeholder="Add a chord name and press Add Chord"
+                    value={selectedChord}
+                    onChange={event => setSelectedChord(event.target.value)}
+                  />
 
-                    <button
-                      type="button"
-                      aria-label={`Remove ${chord} chord at position ${indexToRemove + 1}`}
-                      onClick={() => handleRemoveChord(indexToRemove)}
-                    >
-                      X
-                    </button>
-                  </div>
-                ))}
+                  <GlobalButton type="button" variant="primary" onClick={() => handleAddChord(selectedChord)}>
+                    Add chord
+                  </GlobalButton>
+                </div>
+
+                <div className={styles.newLyricModalFormItemChordsContainer}>
+                  {formData.chords?.map((chord, indexToRemove) => (
+                    <div key={chord} className={styles.newLyricModalFormItemChordTag}>
+                      <p>{chord}</p>
+
+                      <button
+                        type="button"
+                        aria-label={`Remove ${chord} chord at position ${indexToRemove + 1}`}
+                        onClick={() => handleRemoveChord(indexToRemove)}
+                      >
+                        X
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className={styles.newLyricModalFormItem}>
-            <label htmlFor="lyrics">Section lyrics</label>
-            <textarea
-              id="lyrics"
-              name="lyrics"
-              placeholder="What are the lyrics of this section..."
-              value={formData.lyrics ?? ''}
-              onChange={event => setFormData({ ...formData, lyrics: event.target.value })}
-            />
-          </div>
+            <div className={styles.newLyricModalFormItem}>
+              <label htmlFor="lyrics">Section lyrics</label>
+              <textarea
+                id="lyrics"
+                name="lyrics"
+                placeholder="What are the lyrics of this section..."
+                value={formData.lyrics ?? ''}
+                onChange={event => setFormData({ ...formData, lyrics: event.target.value })}
+              />
+            </div>
 
-          <GlobalButton type="submit" onClick={() => handleSubmit} disabled={isSaving}>
-            {isSaving ? 'Saving...' : mode === 'create' ? 'Add section' : 'Update section'}
-          </GlobalButton>
-        </form>
-      </div>
+            <GlobalButton type="submit" onClick={() => handleSubmit} disabled={isSaving}>
+              {isSaving ? 'Saving...' : mode === 'create' ? 'Add section' : 'Update section'}
+            </GlobalButton>
+          </form>
+        </div>
+      </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
@@ -169,6 +171,6 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
           onCancel={() => setIsConfirmingClose(false)}
         />
       )}
-    </Modal>
+    </>
   )
 }

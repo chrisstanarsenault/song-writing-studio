@@ -235,44 +235,46 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   }
 
   return (
-    <Modal titleId={titleId} onClose={handleRequestModalClose}>
-      <div>
-        <h2 id={titleId}>New Recording</h2>
+    <>
+      <Modal titleId={titleId} onClose={handleRequestModalClose}>
+        <div>
+          <h2 id={titleId}>New Recording</h2>
 
-        <form onSubmit={handleSubmitForm} className={styles.recordingForm}>
-          <input
-            type="text"
-            name="name"
-            placeholder="Name your recording..."
-            onChange={event => setFormData({ ...formData, name: event.target.value })}
-          />
+          <form onSubmit={handleSubmitForm} className={styles.recordingForm}>
+            <input
+              type="text"
+              name="name"
+              placeholder="Name your recording..."
+              onChange={event => setFormData({ ...formData, name: event.target.value })}
+            />
 
-          <div className={styles.recordingButtonsContainer}>
-            <button
-              type="button"
-              onClick={startRecording}
-              disabled={status !== 'idle' && status !== 'error'}
-              className={styles.startRecordingButton}
-            >
-              {status === 'requesting'
-                ? 'Requesting microphone...'
-                : status === 'recording'
-                  ? 'Recording...'
-                  : 'Start Recording'}
-            </button>
+            <div className={styles.recordingButtonsContainer}>
+              <button
+                type="button"
+                onClick={startRecording}
+                disabled={status !== 'idle' && status !== 'error'}
+                className={styles.startRecordingButton}
+              >
+                {status === 'requesting'
+                  ? 'Requesting microphone...'
+                  : status === 'recording'
+                    ? 'Recording...'
+                    : 'Start Recording'}
+              </button>
 
-            <button type="button" onClick={stopRecording} className={styles.stopRecordingButton}>
-              Stop
-            </button>
-          </div>
+              <button type="button" onClick={stopRecording} className={styles.stopRecordingButton}>
+                Stop
+              </button>
+            </div>
 
-          {previewUrl && <audio controls src={previewUrl} />}
+            {previewUrl && <audio controls src={previewUrl} />}
 
-          <GlobalButton type="submit" disabled={isSaving || status !== 'preview'}>
-            {isSaving ? 'Saving...' : 'Save Recording'}
-          </GlobalButton>
-        </form>
-      </div>
+            <GlobalButton type="submit" disabled={isSaving || status !== 'preview'}>
+              {isSaving ? 'Saving...' : 'Save Recording'}
+            </GlobalButton>
+          </form>
+        </div>
+      </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
@@ -284,6 +286,6 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
           onCancel={() => setIsConfirmingClose(false)}
         />
       )}
-    </Modal>
+    </>
   )
 }

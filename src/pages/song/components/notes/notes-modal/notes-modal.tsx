@@ -77,42 +77,44 @@ export const NotesModal = (props: NotesModalProps) => {
   }
 
   return (
-    <Modal titleId={noteId} onClose={handleRequestModalClose}>
-      <div>
-        <h2 id={noteId}>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
+    <>
+      <Modal titleId={noteId} onClose={handleRequestModalClose}>
+        <div>
+          <h2 id={noteId}>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
 
-        <form onSubmit={handleSubmitForm} className={styles.notesForm}>
-          <div className={styles.nameContainer}>
-            <label htmlFor="name">Name</label>
-            <input
-              id="name"
-              type="text"
-              name="name"
-              placeholder="Name your note..."
-              value={formData.name}
-              onChange={event => setFormData({ ...formData, name: event.target.value })}
-            />
-          </div>
+          <form onSubmit={handleSubmitForm} className={styles.notesForm}>
+            <div className={styles.nameContainer}>
+              <label htmlFor="name">Name</label>
+              <input
+                id="name"
+                type="text"
+                name="name"
+                placeholder="Name your note..."
+                value={formData.name}
+                onChange={event => setFormData({ ...formData, name: event.target.value })}
+              />
+            </div>
 
-          <div className={styles.contentContainer}>
-            <label htmlFor="content">Content</label>
-            <textarea
-              id="content"
-              name="content"
-              placeholder="Enter your note..."
-              value={formData.content}
-              onChange={event => setFormData({ ...formData, content: event.target.value })}
-            />
-          </div>
+            <div className={styles.contentContainer}>
+              <label htmlFor="content">Content</label>
+              <textarea
+                id="content"
+                name="content"
+                placeholder="Enter your note..."
+                value={formData.content}
+                onChange={event => setFormData({ ...formData, content: event.target.value })}
+              />
+            </div>
 
-          <GlobalButton
-            type="submit"
-            disabled={formData.content.trim() === '' || formData.name.trim() === '' || isSaving}
-          >
-            {isSaving ? 'Saving...' : mode === 'create' ? 'Create note' : 'Update note'}
-          </GlobalButton>
-        </form>
-      </div>
+            <GlobalButton
+              type="submit"
+              disabled={formData.content.trim() === '' || formData.name.trim() === '' || isSaving}
+            >
+              {isSaving ? 'Saving...' : mode === 'create' ? 'Create note' : 'Update note'}
+            </GlobalButton>
+          </form>
+        </div>
+      </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
@@ -124,6 +126,6 @@ export const NotesModal = (props: NotesModalProps) => {
           onCancel={() => setIsConfirmingClose(false)}
         />
       )}
-    </Modal>
+    </>
   )
 }

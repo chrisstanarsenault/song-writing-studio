@@ -68,24 +68,26 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   }
 
   return (
-    <Modal titleId={titleId} onClose={handleRequestModalClose}>
-      <div>
-        <h2 id={titleId}>Edit Recording</h2>
+    <>
+      <Modal titleId={titleId} onClose={handleRequestModalClose}>
+        <div>
+          <h2 id={titleId}>Edit Recording</h2>
 
-        <form onSubmit={handleSubmitForm} className={styles.updateRecordingForm}>
-          <input
-            type="text"
-            name="name"
-            placeholder="Name your recording..."
-            value={formData.name}
-            onChange={event => setFormData({ ...formData, name: event.target.value })}
-          />
+          <form onSubmit={handleSubmitForm} className={styles.updateRecordingForm}>
+            <input
+              type="text"
+              name="name"
+              placeholder="Name your recording..."
+              value={formData.name}
+              onChange={event => setFormData({ ...formData, name: event.target.value })}
+            />
 
-          <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0 || isSaving}>
-            {isSaving ? 'Updating...' : 'Update Recording'}
-          </GlobalButton>
-        </form>
-      </div>
+            <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0 || isSaving}>
+              {isSaving ? 'Updating...' : 'Update Recording'}
+            </GlobalButton>
+          </form>
+        </div>
+      </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
@@ -97,6 +99,6 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
           onCancel={() => setIsConfirmingClose(false)}
         />
       )}
-    </Modal>
+    </>
   )
 }
