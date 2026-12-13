@@ -67,9 +67,11 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
       if (!id) throw new Error('Recording not found')
 
       await deleteRecording(id)
+      setRecordingIdToDelete(null)
+      setIsConfirmingDelete(false)
     } catch (error) {
       toast.error('Failed to update recording')
-      throw error
+      console.error('error deleting recording:', error)
     }
   }
 
