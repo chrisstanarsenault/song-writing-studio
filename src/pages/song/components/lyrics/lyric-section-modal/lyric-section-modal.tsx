@@ -37,7 +37,8 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
   const handleRequestModalClose = () => {
     const isFormDirty =
       formData.title !== sectionDetails.title ||
-      formData.chords !== sectionDetails.chords ||
+      formData.chords?.length !== sectionDetails.chords?.length ||
+      formData.chords.some((chord, index) => chord !== sectionDetails.chords?.[index]) ||
       formData.lyrics !== sectionDetails.lyrics
 
     if (isFormDirty) {

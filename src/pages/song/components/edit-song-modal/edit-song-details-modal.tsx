@@ -37,7 +37,8 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
       formData.songKey !== details.songKey ||
       formData.bpm !== details.bpm ||
       formData.tuning !== details.tuning ||
-      formData.tags !== details.tags ||
+      formData.tags?.length !== details.tags?.length ||
+      formData.tags.some((tag, index) => tag !== details.tags?.[index]) ||
       formData.status !== details.status
 
     if (isFormDirty) {
