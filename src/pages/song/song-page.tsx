@@ -10,6 +10,7 @@ import { EditSongDetailsModal } from './components/edit-song-modal/edit-song-det
 import { LyricSectionModal } from './components/lyrics/lyric-section-modal/lyric-section-modal.tsx'
 import { LyricContainer } from './components/lyrics/lyric-container/lyric-container.tsx'
 import { RecordingNotesContainer } from './components/recording-notes-container/recording-notes-container.tsx'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import { songsTable, songStatusesTable, songTagsTable, recordingDetailsTable, notesTable } from '#lib/db.ts'
 import {
@@ -32,6 +33,8 @@ const SongPage = () => {
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [lyricModalState, setLyricModalState] = useState<SectionModalState>(null)
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [sectionIdToDelete, setSectionIdToDelete] = useState<string | null>(null)
 
   const { songId } = useParams()
 
@@ -132,6 +135,11 @@ const SongPage = () => {
     await updateSection(song.id, formData)
   }
 
+  const requestDeleteSection = (sectionId: string) => {
+    setSectionIdToDelete(sectionId)
+    setIsConfirmingDelete(true)
+  }
+
   const handleDelete = async (sectionId: string) => {
     try {
       if (!song) throw new Error('Song not found')
@@ -139,6 +147,8 @@ const SongPage = () => {
       await deleteSection(song.id, sectionId)
 
       setSelectedSectionId(current => (current === sectionId ? null : current))
+      setSectionIdToDelete(null)
+      setIsConfirmingDelete(false)
     } catch (error) {
       toast.error('Failed to delete section')
       throw error
@@ -267,7 +277,7 @@ const SongPage = () => {
                 onMoveDown={() => handleMoveDown(section.id)}
                 onMoveUp={() => handleMoveUp(section.id)}
                 onEdit={() => handleEdit(section.id)}
-                onDelete={() => handleDelete(section.id)}
+                onDelete={() => requestDeleteSection(section.id)}
               />
             ))}
 
@@ -317,6 +327,17 @@ const SongPage = () => {
             mode={lyricModalState.mode}
           />
         ))}
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete section"
+          message="Are you sure you want to delete this section? This will permanently remove it from your song."
+          confirmLabel="Delete section"
+          cancelLabel="Cancel"
+          onConfirm={() => handleDelete(sectionIdToDelete ?? '')}
+          onCancel={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </div>
   )
 }
