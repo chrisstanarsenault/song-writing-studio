@@ -7,6 +7,7 @@ import { requestModalClose } from '#utils/request-modal-close'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './notes-modal.module.css'
 
@@ -20,6 +21,7 @@ export const NotesModal = (props: NotesModalProps) => {
   const { mode, onSave, onEdit, onClose } = props
 
   const [isSaving, setIsSaving] = useState(false)
+  const [isConfirmingClose, setIsConfirmingClose] = useState(false)
   const [formData, setFormData] = useState<NoteFormInput>(
     props.mode === 'edit'
       ? { ...props.details }
@@ -35,11 +37,12 @@ export const NotesModal = (props: NotesModalProps) => {
     const initialValues = props.mode === 'edit' ? { ...props.details } : { name: '', content: '' }
     const isFormDirty = formData.name !== initialValues.name || formData.content !== initialValues.content
 
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: isFormDirty,
-      message: 'Discard this note and close?'
-    })
+    if (isFormDirty) {
+      setIsConfirmingClose(true)
+      return
+    }
+
+    onClose()
   }
 
   const handleSubmitForm = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -110,6 +113,17 @@ export const NotesModal = (props: NotesModalProps) => {
           </GlobalButton>
         </form>
       </div>
+
+      {isConfirmingClose && (
+        <ConfirmationModal
+          title="Discard note"
+          message="Are you sure you want to discard this note and close? Any changes you made will be lost."
+          confirmLabel="Discard changes"
+          cancelLabel="Continue editing"
+          onConfirm={() => onClose()}
+          onCancel={() => setIsConfirmingClose(false)}
+        />
+      )}
     </Modal>
   )
 }
