@@ -162,6 +162,8 @@ const SongPage = () => {
     }
   }
 
+  const sectionToDelete = song?.sections?.find(section => section.id === sectionIdToDelete)
+
   const handleSelectSection = (id: string) => {
     if (selectedSectionId === id) {
       setSelectedSectionId(null)
@@ -338,7 +340,7 @@ const SongPage = () => {
       {isConfirmingDelete && (
         <ConfirmationModal
           title="Delete section"
-          message="Are you sure you want to delete this section? This will permanently remove it from your song."
+          message={`Delete "${sectionToDelete?.title || 'this section'}"? This permanently deletes this section and its linked notes and recordings. This cannot be undone.`}
           confirmLabel="Delete section"
           cancelLabel="Cancel"
           isPending={isDeletingSection}

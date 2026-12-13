@@ -96,6 +96,8 @@ const ArchivePage = () => {
     }
   }
 
+  const songToDelete = archivedSongs.find(song => song.id === songIdToDelete)
+
   const clearFilters = () => {
     setSearchQuery('')
   }
@@ -157,7 +159,7 @@ const ArchivePage = () => {
       {isConfirmingDelete && (
         <ConfirmationModal
           title="Delete song"
-          message="Are you sure you want to delete this song? This will permanently remove it from your library."
+          message={`Delete "${songToDelete?.title ?? 'this song'}"? This permanently deletes this section and its linked notes and recordings. This cannot be undone.`}
           confirmLabel="Delete"
           cancelLabel="Cancel"
           isPending={isDeleting}
