@@ -8,6 +8,7 @@ import { addNote, updateNote, deleteNote } from '#features/notes/notes-data'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 import { NotesModal } from '#pages/song/components/notes/notes-modal/notes-modal'
 import { NotesCard } from '#pages/song/components/notes/notes-card/notes-card.tsx'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './notes-container.module.css'
 
@@ -22,6 +23,8 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
   const [showNotesModal, setShowNotesModal] = useState(false)
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [noteIdToDelete, setNoteIdToDelete] = useState<string | null>(null)
   const [modalMode, setModalMode] = useState<{ mode: 'create' } | { mode: 'edit'; details: NoteFormInput }>({
     mode: 'create'
   })
@@ -47,10 +50,17 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
     setShowNotesModal(false)
   }
 
+  const requestDeleteNote = (id: string) => {
+    setNoteIdToDelete(id)
+    setIsConfirmingDelete(true)
+  }
+
   const handleOnRemoveNote = async (id: string) => {
     try {
       setIsSaving(true)
       await deleteNote(id)
+      setNoteIdToDelete(null)
+      setIsConfirmingDelete(false)
     } catch (error) {
       console.error('error deleting note:', error)
       toast.error('Failed to delete note.')
@@ -92,7 +102,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
               note={note}
               sectionTitle={sectionTitle}
               handleOnEdit={() => handleOpenNotesModalForEdit(note.id, { name: note.name, content: note.content })}
-              handleOnRemove={() => handleOnRemoveNote(note.id)}
+              handleOnRemove={() => requestDeleteNote(note.id)}
             />
           )
         })
@@ -113,6 +123,17 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
           onSave={handleSaveNote}
           onEdit={handleOnEditNote}
           onClose={handleCloseNotesModal}
+        />
+      )}
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete note"
+          message="Are you sure you want to delete this note? This will permanently remove it from your song."
+          confirmLabel="Delete note"
+          cancelLabel="Cancel"
+          onConfirm={() => handleOnRemoveNote(noteIdToDelete ?? '')}
+          onCancel={() => setIsConfirmingDelete(false)}
         />
       )}
     </section>
