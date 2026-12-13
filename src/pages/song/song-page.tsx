@@ -35,6 +35,7 @@ const SongPage = () => {
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [sectionIdToDelete, setSectionIdToDelete] = useState<string | null>(null)
+  const [isDeletingSection, setIsDeletingSection] = useState(false)
 
   const { songId } = useParams()
 
@@ -141,6 +142,10 @@ const SongPage = () => {
   }
 
   const handleDelete = async (sectionId: string) => {
+    if (isDeletingSection) return
+
+    setIsDeletingSection(true)
+
     try {
       if (!song) throw new Error('Song not found')
 
@@ -152,6 +157,8 @@ const SongPage = () => {
     } catch (error) {
       toast.error('Failed to delete section')
       throw error
+    } finally {
+      setIsDeletingSection(false)
     }
   }
 
@@ -334,6 +341,7 @@ const SongPage = () => {
           message="Are you sure you want to delete this section? This will permanently remove it from your song."
           confirmLabel="Delete section"
           cancelLabel="Cancel"
+          isPending={isDeletingSection}
           onConfirm={() => handleDelete(sectionIdToDelete ?? '')}
           onCancel={() => setIsConfirmingDelete(false)}
         />

@@ -18,6 +18,7 @@ const ArchivePage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [songIdToDelete, setSongIdToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const archiveResult = useLiveQuery(async () => {
     try {
@@ -79,6 +80,9 @@ const ArchivePage = () => {
   }
 
   const handleDelete = async (songId: string) => {
+    if (isDeleting) return
+
+    setIsDeleting(true)
     setIsConfirmingDelete(false)
 
     try {
@@ -87,6 +91,8 @@ const ArchivePage = () => {
     } catch (error) {
       toast.error('Error deleting song: ' + error)
       console.error('Error deleting song: ' + error)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -154,6 +160,7 @@ const ArchivePage = () => {
           message="Are you sure you want to delete this song? This will permanently remove it from your library."
           confirmLabel="Delete"
           cancelLabel="Cancel"
+          isPending={isDeleting}
           onConfirm={() => handleDelete(songIdToDelete ?? '')}
           onCancel={() => setIsConfirmingDelete(false)}
         />

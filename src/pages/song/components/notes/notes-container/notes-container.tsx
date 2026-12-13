@@ -56,8 +56,11 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
   }
 
   const handleOnRemoveNote = async (id: string) => {
+    if (isSaving) return
+
+    setIsSaving(true)
+
     try {
-      setIsSaving(true)
       await deleteNote(id)
       setNoteIdToDelete(null)
       setIsConfirmingDelete(false)
@@ -132,6 +135,7 @@ export const NotesContainer = ({ songId, sectionId, sections, notes }: NotesCont
           message="Are you sure you want to delete this note? This will permanently remove it from your song."
           confirmLabel="Delete note"
           cancelLabel="Cancel"
+          isPending={isSaving}
           onConfirm={() => handleOnRemoveNote(noteIdToDelete ?? '')}
           onCancel={() => setIsConfirmingDelete(false)}
         />

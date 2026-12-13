@@ -34,6 +34,7 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
   const [updateRecordingDetails, setUpdateRecordingDetails] = useState<UpdateRecordingDetails | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [recordingIdToDelete, setRecordingIdToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleSaveRecording = async (formData: RecordingFormInput) => {
     if (!songId) throw new Error('Song not found')
@@ -62,6 +63,10 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
   }
 
   const handleDeleteRecording = async (id: string) => {
+    if (isDeleting) return
+
+    setIsDeleting(true)
+
     try {
       if (!songId) throw new Error('Song not found')
       if (!id) throw new Error('Recording not found')
@@ -72,6 +77,8 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
     } catch (error) {
       toast.error('Failed to update recording')
       console.error('error deleting recording:', error)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -128,6 +135,7 @@ export const RecordingContainer = ({ songId, sectionId, sections, recordings }: 
           message="Are you sure you want to delete this recording? This will permanently remove it from your song."
           confirmLabel="Delete recording"
           cancelLabel="Cancel"
+          isPending={isDeleting}
           onConfirm={() => handleDeleteRecording(recordingIdToDelete ?? '')}
           onCancel={() => setIsConfirmingDelete(false)}
         />
