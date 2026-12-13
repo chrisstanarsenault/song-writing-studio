@@ -1,6 +1,10 @@
 .container {
   display: flex;
   height: 100vh;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }
 
 .main {
