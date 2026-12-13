@@ -3,10 +3,9 @@ import { toast } from 'react-toastify'
 
 import type { RecordingFormInput } from '#globals/types/global-types'
 
-import { requestModalClose } from '#utils/request-modal-close'
-
 import { Modal } from '#globals/components/modal-portal/modal-portal'
 import { GlobalButton } from '#globals/components/global-button/global-button'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './recording-modal.module.css'
 
@@ -30,6 +29,7 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const mountedRef = useRef(false)
+  const [isConfirmingClose, setIsConfirmingClose] = useState(false)
 
   const [status, setStatus] = useState<RecordingStatus>('idle')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -79,11 +79,12 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
       status === 'recording' ||
       status === 'stopping'
 
-    requestModalClose({
-      onClose: onClose,
-      hasUnsavedChanges: isFormDirty,
-      message: 'Discard this recording and close?'
-    })
+    if (isFormDirty) {
+      setIsConfirmingClose(true)
+      return
+    }
+
+    onClose()
   }
 
   const setupAudioRecorder = async (): Promise<RecorderControls | null> => {
@@ -272,6 +273,17 @@ export const RecordingModal = ({ songId, sectionId, handleSubmit, onClose }: Rec
           </GlobalButton>
         </form>
       </div>
+
+      {isConfirmingClose && (
+        <ConfirmationModal
+          title="Discard recording"
+          message="Are you sure you want to discard this recording and close? Any changes you made will be lost."
+          confirmLabel="Discard changes"
+          cancelLabel="Continue editing"
+          onConfirm={() => onClose()}
+          onCancel={() => setIsConfirmingClose(false)}
+        />
+      )}
     </Modal>
   )
 }
