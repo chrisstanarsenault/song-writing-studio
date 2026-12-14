@@ -1,0 +1,45 @@
+.mobileNav {
+  width: 100%;
+  background-color: #fff;
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 100;
+
+  @media (min-width: 768px) {
+    display: none;
+    position: relative;
+  }
+}
+
+.mobileNavList {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0 20px;
+  margin: 16px 0;
+}
+
+.mobileNavItem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin: 0;
+}
+
+.mobileNavLink {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+  padding: 15px 25px;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.isActive {
+  background-color: var(--color-soft);
+  color: var(--color-violet);
+}

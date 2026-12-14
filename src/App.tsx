@@ -5,6 +5,7 @@ import styles from './App.module.css'
 
 import { SidebarNavBar } from '#globals/components/sidebar-nav-bar/sidebar-nav-bar'
 import { MobileHeader } from '#globals/components/mobile-header/mobile-header'
+import { MobileNav } from '#globals/components/mobile-nav/mobile-nav'
 
 function App() {
   return (
@@ -17,6 +18,8 @@ function App() {
           <ToastContainer position="top-center" />
           <Outlet />
         </main>
+
+        <MobileNav />
       </section>
     </>
   )

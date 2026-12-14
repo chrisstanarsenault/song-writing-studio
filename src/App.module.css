@@ -3,7 +3,11 @@
   height: 100vh;
 
   @media (max-width: 768px) {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    overflow: hidden;
   }
 }
 
@@ -12,4 +16,13 @@
   width: 100%;
   padding: 32px;
   height: 100vh;
+
+  @media (max-width: 768px) {
+    height: auto;
+    margin: 0;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 20px;
+  }
 }
