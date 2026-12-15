@@ -1,5 +1,7 @@
 import styles from './archive-card.module.css'
 
+import { useIsMobile } from '#utils/useMediaQuery.ts'
+
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 
 interface ArchiveCardProps {
@@ -12,6 +14,8 @@ interface ArchiveCardProps {
 }
 
 const ArchiveCard = ({ title, tags, archivedAt, takes, onRestore, onDelete }: ArchiveCardProps) => {
+  const isMobile = useIsMobile()
+
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
       month: 'short',
@@ -27,22 +31,23 @@ const ArchiveCard = ({ title, tags, archivedAt, takes, onRestore, onDelete }: Ar
           <div className={styles.archiveCardDetailsList}>
             <p className={styles.archiveCardTags}>{tags.join(' · ')}</p>
             <p className={styles.archiveCardTakes}>
-              {'\u00A0·\u00A0'}
+              <span className={styles.archiveCardDetailsItemSeparator}>{'\u00A0·\u00A0'}</span>
               {takes} takes
             </p>
             <p className={styles.archiveCardArchivedAt}>
-              {'\u00A0·\u00A0'}Archived {formatDate(archivedAt)}
+              <span className={styles.archiveCardDetailsItemSeparator}>{'\u00A0·\u00A0'}</span>Archived{' '}
+              {formatDate(archivedAt)}
             </p>
           </div>
         </div>
       </div>
 
       <div className={styles.archiveCardButtonsContainer}>
-        <GlobalButton onClick={onRestore} style={{ width: '180px' }}>
+        <GlobalButton onClick={onRestore} style={isMobile ? undefined : { width: '180px' }} fullWidth>
           Restore
         </GlobalButton>
 
-        <GlobalButton variant="secondary" onClick={onDelete} style={{ width: '180px' }}>
+        <GlobalButton variant="alert" onClick={onDelete} style={isMobile ? undefined : { width: '180px' }} fullWidth>
           Delete
         </GlobalButton>
       </div>
