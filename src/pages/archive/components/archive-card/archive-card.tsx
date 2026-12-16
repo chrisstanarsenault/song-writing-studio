@@ -1,6 +1,6 @@
 import styles from './archive-card.module.css'
 
-import { useIsMobile } from '#utils/useMediaQuery.ts'
+import { useIsMobile } from '#utils/use-media-query'
 
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 

@@ -1,17 +1,20 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 
 import { songsTable, songTagsTable, songStatusesTable, recordingDetailsTable } from '#lib/db.ts'
 import { createBackup, restoreBackup } from '#features/backups/backups-data'
 import { downloadFile } from '#utils/download-file'
+import { useIsMobile } from '#utils/use-media-query'
 
 import type { Song, SongTag, SongStatus } from '#globals/types/global-types.tsx'
 
 import Header from '#globals/components/header/header.tsx'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 import { UploadBackupModal } from '#pages/library/components/upload-backup-modal/upload-backup-modal.tsx'
+import { SongsListDesktop } from '#pages/library/components/songs-list-desktop/songs-list-desktop.tsx'
+import { SongsListMobile } from '#pages/library/components/songs-list-mobile/songs-list-mobile.tsx'
 
 import styles from './library-page.module.css'
 
@@ -23,6 +26,7 @@ const LibraryPage = () => {
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
 
   const songs = useLiveQuery(async () => {
     const songsList = await songsTable.toArray()
@@ -141,8 +145,8 @@ const LibraryPage = () => {
     <div className={styles.background}>
       <Header title="Song Library" description="Your songs, words and melodies, together." />
 
-      <section className={styles.grid_container}>
-        <section className={styles.search_container}>
+      <section className={styles.gridContainer}>
+        <section className={styles.searchContainer}>
           <input
             type="text"
             placeholder="Search songs..."
@@ -175,79 +179,42 @@ const LibraryPage = () => {
           </select>
         </section>
 
-        <section className={styles.stats_container}>
-          <div className={styles.stats_item}>
+        <section className={styles.statsContainer}>
+          <div className={styles.statsItem}>
             <h4>Total songs</h4>
             <p>{songs.length}</p>
           </div>
 
-          <div className={styles.stats_item}>
+          <div className={styles.statsItem}>
             <h4>In progress</h4>
             <p>{songs.filter(song => song.status === 'In progress').length}</p>
           </div>
 
-          <div className={styles.stats_item}>
+          <div className={styles.statsItem}>
             <h4>Completed</h4>
             <p>{songs.filter(song => song.status === 'Completed').length}</p>
           </div>
         </section>
 
-        <section className={styles.content_container}>
-          <section className={styles.content}>
-            {songs.length === 0 ? (
-              <section className={styles.no_songs_container}>
-                <h4>No songs found</h4>
-                <p>Create a new song to get started.</p>
+        <section className={styles.contentContainer}>
+          {isMobile ? (
+            <SongsListMobile
+              songs={songs}
+              filteredSongs={filteredSongs}
+              takesBySong={takesBySong}
+              clearFilters={clearFilters}
+            />
+          ) : (
+            <SongsListDesktop
+              songs={songs}
+              filteredSongs={filteredSongs}
+              takesBySong={takesBySong}
+              newSongClick={newSongClick}
+              clearFilters={clearFilters}
+            />
+          )}
 
-                <GlobalButton variant="primary" onClick={newSongClick}>
-                  Create new song
-                </GlobalButton>
-              </section>
-            ) : filteredSongs?.length === 0 ? (
-              <section className={styles.no_songs_container}>
-                <h4>No matching songs</h4>
-                <p>Try another search or clear your filters.</p>
-
-                <GlobalButton onClick={clearFilters}>Clear filters</GlobalButton>
-              </section>
-            ) : (
-              <>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Title</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Tags</th>
-                      <th scope="col">Last Edited</th>
-                      <th scope="col">Takes</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className={styles.content_table_body}>
-                    {filteredSongs?.map(song => {
-                      return (
-                        <tr key={song.id} className={styles.content_table_row}>
-                          <td>
-                            <NavLink to={`/song/${song.id}`}>{song.title || 'Untitled song'}</NavLink>
-                          </td>
-                          <td>{song.status}</td>
-                          <td>{song.tags?.join(', ') || 'No tags'}</td>
-                          <td>{new Date(song.lastEdited).toLocaleDateString()}</td>
-                          <td>{takesBySong.get(song.id) ?? 0}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-
-                <GlobalButton variant="primary" onClick={newSongClick}>
-                  Create new song
-                </GlobalButton>
-              </>
-            )}
-          </section>
-
-          <section className={styles.backup_container}>
+          <section className={styles.backupContainer}>
             <h4>Your library, safe</h4>
             <p>Keep a complete copy of your lyrics, notes and audio.</p>
 

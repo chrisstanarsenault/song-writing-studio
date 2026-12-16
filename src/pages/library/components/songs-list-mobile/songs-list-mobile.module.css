@@ -1,0 +1,46 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.noSongsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.contentItemsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contentItem {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  text-decoration: none;
+
+  & h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  & .contentItemStatus {
+    color: var(--color-violet);
+  }
+
+  & .contentItemTagsDate {
+    color: var(--color-muted);
+  }
+}
