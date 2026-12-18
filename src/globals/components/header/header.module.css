@@ -1,28 +1,28 @@
-.header_container {
+.headerContainer {
   display: flex;
   justify-content: space-between;
   margin-bottom: 20px;
 }
 
-.header_container > div > div {
+.titleContainer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.header_container > div > div > h2 {
+.title {
   font-size: 30px;
   font-weight: 600;
   margin-bottom: 10px;
 }
 
-.header_container > div > div > h3 {
+.headerContainer .description {
   font-size: 16px;
   font-weight: 400;
   color: #596579;
 }
 
-.header_container .edit_icon {
+.editIcon {
   border-radius: 100%;
   background-color: #505050;
   color: #fff;
@@ -32,14 +32,15 @@
   border: none;
 }
 
-.buttons_container {
+.buttonsContainer {
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 200px;
+  justify-content: start;
 }
 
-.header_container .archive_icon {
+.archiveIcon {
   border-radius: 10px;
   background-color: #6746d8;
   color: #fff;
@@ -49,16 +50,24 @@
   border: none;
   display: flex;
   align-items: center;
+  align-self: start;
   gap: 10px;
+
+  @media (max-width: 768px) {
+    padding: 12px;
+    border-radius: 100%;
+    height: auto;
+    flex-grow: 0;
+  }
 }
 
-.header_container .description_container {
+.descriptionContainer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.header_container .description_container .archived_badge {
+.archivedBadge {
   background-color: #f0ebfc;
   color: #6746d8;
   padding: 8px 12px;
@@ -71,7 +80,7 @@
     opacity 0.3s ease-in-out;
 }
 
-.header_container .description_container .archived_badge.visible {
+.archivedBadge.visible {
   visibility: visible;
   opacity: 1;
 }

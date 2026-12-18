@@ -1,5 +1,7 @@
 import { MdEdit } from 'react-icons/md'
-import { FaArchive } from 'react-icons/fa'
+import { TbArchive, TbArchiveOff } from 'react-icons/tb'
+
+import { useIsMobile } from '#utils/use-media-query.ts'
 
 import styles from './header.module.css'
 
@@ -24,33 +26,34 @@ const Header = ({
   archiveOnClick,
   restoreOnClick
 }: HeaderProps) => {
+  const isMobile = useIsMobile()
+
   return (
-    <section className={styles.header_container}>
+    <section className={styles.headerContainer}>
       <div>
-        <div>
-          <h2>{title}</h2>
+        <div className={styles.titleContainer}>
+          <h2 className={styles.title}>{title}</h2>
           {editIcon && (
-            <button type="button" aria-label="Edit song details" className={styles.edit_icon} onClick={editIconOnClick}>
+            <button aria-label="Edit song details" className={styles.editIcon} onClick={editIconOnClick}>
               <MdEdit aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className={styles.description_container}>
-          {description && <h3>{description}</h3>}
-          <span className={`${styles.archived_badge} ${isArchived ? styles.visible : ''}`}>Archived</span>
+        <div className={styles.descriptionContainer}>
+          {description && <h3 className={styles.description}>{description}</h3>}
+          <span className={`${styles.archivedBadge} ${isArchived ? styles.visible : ''}`}>Archived</span>
         </div>
       </div>
 
       {archiveIcon && (
         <button
-          type="button"
           aria-label="Archive song"
-          className={styles.archive_icon}
+          className={styles.archiveIcon}
           onClick={isArchived ? restoreOnClick : archiveOnClick}
         >
-          <FaArchive aria-hidden="true" />
-          {isArchived ? 'Restore song' : 'Archive song'}
+          {isArchived ? <TbArchiveOff aria-hidden="true" /> : <TbArchive aria-hidden="true" />}
+          {isMobile ? '' : isArchived ? 'Restore song' : 'Archive song'}
         </button>
       )}
     </section>

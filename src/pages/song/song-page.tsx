@@ -12,6 +12,7 @@ import { EditSongDetailsModal } from './components/edit-song-modal/edit-song-det
 import { LyricSectionModal } from './components/lyrics/lyric-section-modal/lyric-section-modal.tsx'
 import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 import { DesktopSongLayout } from '#pages/song/components/desktop-song-layout/desktop-song-layout.tsx'
+import { MobileSongLayout } from '#pages/song/components/mobile-song-layout/mobile-song-layout.tsx'
 
 import { songsTable, songStatusesTable, songTagsTable, recordingDetailsTable, notesTable } from '#lib/db.ts'
 import {
@@ -245,16 +246,29 @@ const SongPage = () => {
         }}
       />
 
-      <DesktopSongLayout
-        song={song}
-        recordingsResult={recordingsResult}
-        notesResult={notesResult}
-        onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
-        onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
-        onEdit={() => handleEdit(selectedSectionId ?? '')}
-        onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
-        onAddSection={() => setLyricModalState({ mode: 'create' })}
-      />
+      {!isMobile ? (
+        <DesktopSongLayout
+          song={song}
+          recordingsResult={recordingsResult}
+          notesResult={notesResult}
+          onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
+          onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
+          onEdit={() => handleEdit(selectedSectionId ?? '')}
+          onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
+          onAddSection={() => setLyricModalState({ mode: 'create' })}
+        />
+      ) : (
+        <MobileSongLayout
+          song={song}
+          recordingsResult={recordingsResult}
+          notesResult={notesResult}
+          onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
+          onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
+          onEdit={() => handleEdit(selectedSectionId ?? '')}
+          onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
+          onAddSection={() => setLyricModalState({ mode: 'create' })}
+        />
+      )}
 
       {isEditingDetails && (
         <EditSongDetailsModal
