@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
+import { FaPlus } from 'react-icons/fa'
 
 import { songsTable, songTagsTable, songStatusesTable, recordingDetailsTable } from '#lib/db.ts'
 import { createBackup, restoreBackup } from '#features/backups/backups-data'
@@ -227,6 +228,16 @@ const LibraryPage = () => {
             </GlobalButton>
           </section>
         </section>
+        {isMobile && (
+          <button
+            onClick={() => {
+              createNewSong()
+            }}
+            className={styles.mobileNewSongButton}
+          >
+            <FaPlus />
+          </button>
+        )}
       </section>
 
       {isUploadBackupModalOpen && (

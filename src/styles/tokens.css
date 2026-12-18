@@ -5,4 +5,5 @@
   --color-text: #202c43; /* used for text color in most cases */
   --color-soft: #f0ebfc; /* used for soft color */
   --color-border: #dce2ed; /* used for border color */
+  --mobile-nav-height: 80px; /* used for mobile navigation height */
 }
