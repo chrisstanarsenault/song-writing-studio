@@ -4,13 +4,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 import { Link } from 'react-router'
 
+import { useIsMobile } from '#utils/use-media-query.ts'
+
 import Header from '#globals/components/header/header'
 import { GlobalButton } from '#globals/components/global-button/global-button.tsx'
 import { EditSongDetailsModal } from './components/edit-song-modal/edit-song-details-modal.tsx'
 import { LyricSectionModal } from './components/lyrics/lyric-section-modal/lyric-section-modal.tsx'
-import { LyricContainer } from './components/lyrics/lyric-container/lyric-container.tsx'
-import { RecordingNotesContainer } from './components/recording-notes-container/recording-notes-container.tsx'
 import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
+import { DesktopSongLayout } from '#pages/song/components/desktop-song-layout/desktop-song-layout.tsx'
 
 import { songsTable, songStatusesTable, songTagsTable, recordingDetailsTable, notesTable } from '#lib/db.ts'
 import {
@@ -38,6 +39,7 @@ const SongPage = () => {
   const [isDeletingSection, setIsDeletingSection] = useState(false)
 
   const { songId } = useParams()
+  const isMobile = useIsMobile()
 
   const pageResult = useLiveQuery(async () => {
     try {
@@ -243,67 +245,16 @@ const SongPage = () => {
         }}
       />
 
-      <section className={styles.fullSongContainer}>
-        <div className={styles.songDetailsContainer}>
-          <section className={styles.songDetailsSection}>
-            <div>
-              <p>KEY</p>
-              <p>{song?.songKey || 'Unknown key'}</p>
-            </div>
-
-            <div>
-              <p>BPM</p>
-              <p>{song?.bpm || 'No BPM set'}</p>
-            </div>
-
-            <div>
-              <p>Tuning</p>
-              <p>{song?.tuning || 'No tuning set'}</p>
-            </div>
-          </section>
-
-          <section className={styles.songDetailsSection}>
-            <div>
-              <p>Tags</p>
-              <p>{song?.tags?.join(', ') || 'No tags'}</p>
-            </div>
-
-            <div>
-              <p>Status</p>
-              <p>{song?.status || 'Unknown song status'}</p>
-            </div>
-          </section>
-        </div>
-
-        <section className={styles.lyricsRecordingContainer}>
-          <section className={styles.lyricsContainer}>
-            {song?.sections?.map(section => (
-              <LyricContainer
-                key={section.id}
-                {...section}
-                isSelected={section.id === selectedSectionId}
-                onSelect={() => handleSelectSection(section.id)}
-                onMoveDown={() => handleMoveDown(section.id)}
-                onMoveUp={() => handleMoveUp(section.id)}
-                onEdit={() => handleEdit(section.id)}
-                onDelete={() => requestDeleteSection(section.id)}
-              />
-            ))}
-
-            <GlobalButton variant="primary" onClick={() => setLyricModalState({ mode: 'create' })}>
-              Add another section
-            </GlobalButton>
-          </section>
-
-          <RecordingNotesContainer
-            songId={song.id}
-            sectionId={selectedSectionId}
-            sections={song.sections ?? []}
-            recordingsResult={recordingsResult}
-            notesResult={notesResult}
-          />
-        </section>
-      </section>
+      <DesktopSongLayout
+        song={song}
+        recordingsResult={recordingsResult}
+        notesResult={notesResult}
+        onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
+        onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
+        onEdit={() => handleEdit(selectedSectionId ?? '')}
+        onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
+        onAddSection={() => setLyricModalState({ mode: 'create' })}
+      />
 
       {isEditingDetails && (
         <EditSongDetailsModal

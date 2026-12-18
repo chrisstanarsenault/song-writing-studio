@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { RecordingContainer } from '#pages/song/components/recordings/recording-container/recording-container'
 import { NotesContainer } from '#pages/song/components/notes/notes-container/notes-container'
 
-import type { LyricsSection, RecordingDetails, NotesDetails } from '#globals/types/global-types.tsx'
+import type { LyricsSection, RecordingDetails, NotesDetails, ListQueryResult } from '#globals/types/global-types.tsx'
 
 import styles from './recording-notes-container.module.css'
 
@@ -14,13 +14,6 @@ interface RecordingNotesContainerProps {
   recordingsResult: ListQueryResult<RecordingDetails>
   notesResult: ListQueryResult<NotesDetails>
 }
-
-export type ListQueryResult<T> =
-  | { status: 'success'; items: T[] }
-  | { status: 'error' }
-  | { status: 'loading' }
-  | { status: 'missing-song-id' }
-  | undefined
 
 type Tab = 'recordings' | 'notes'
 
