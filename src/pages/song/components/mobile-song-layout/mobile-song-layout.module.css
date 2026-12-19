@@ -1,0 +1,21 @@
+.tabList {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.tab {
+  padding: 14px 20px;
+  border: solid 1px var(--color-border);
+  background-color: #fff;
+  color: var(--color-violet);
+  font-weight: 600;
+  text-align: center;
+  border-radius: 10px;
+  transition: all 0.2s ease-in-out;
+}
+
+.tab.active {
+  background-color: var(--color-violet);
+  color: #fff;
+}
