@@ -228,6 +228,7 @@ const LibraryPage = () => {
             </GlobalButton>
           </section>
         </section>
+
         {isMobile && (
           <button
             onClick={() => {

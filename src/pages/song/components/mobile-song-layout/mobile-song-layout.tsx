@@ -2,9 +2,9 @@ import { useState } from 'react'
 
 import type { Song, RecordingDetails, NotesDetails, ListQueryResult } from '#globals/types/global-types'
 
-import { LyricContainer } from '#pages/song/components/lyrics/lyric-container/lyric-container'
-import { GlobalButton } from '#globals/components/global-button/global-button'
-import { RecordingNotesContainer } from '#pages/song/components/recording-notes-container/recording-notes-container'
+import { MobileLyricsSection } from './components/mobile-lyrics-section/mobile-lyrics-section'
+import { MobileRecordingsSecond } from './components/mobile-recordings-sections/mobile-recordings-second'
+import { MobileNotesSection } from './components/mobile-notes-section/mobile-notes-section'
 
 import styles from './mobile-song-layout.module.css'
 
@@ -34,36 +34,42 @@ export const MobileSongLayout = ({
   const [activeTab, setActiveTab] = useState<Tab>('lyrics')
 
   return (
-    <div role="tablist" aria-label="Song workspace" className={styles.tabList}>
-      <button
-        role="tab"
-        aria-controls="lyrics-tab"
-        aria-selected="true"
-        className={`${styles.tab} ${activeTab === 'lyrics' ? styles.active : ''}`}
-        onClick={() => setActiveTab('lyrics')}
-      >
-        Lyrics
-      </button>
+    <div className={styles.mobileSongLayoutContainer}>
+      <div role="tablist" aria-label="Song workspace" className={styles.tabList}>
+        <button
+          role="tab"
+          aria-controls="lyrics-tab"
+          aria-selected="true"
+          className={`${styles.tab} ${activeTab === 'lyrics' ? styles.active : ''}`}
+          onClick={() => setActiveTab('lyrics')}
+        >
+          Lyrics
+        </button>
 
-      <button
-        role="tab"
-        aria-controls="recordings-tab"
-        aria-selected="false"
-        className={`${styles.tab} ${activeTab === 'recordings' ? styles.active : ''}`}
-        onClick={() => setActiveTab('recordings')}
-      >
-        Recordings
-      </button>
+        <button
+          role="tab"
+          aria-controls="recordings-tab"
+          aria-selected="false"
+          className={`${styles.tab} ${activeTab === 'recordings' ? styles.active : ''}`}
+          onClick={() => setActiveTab('recordings')}
+        >
+          Recordings
+        </button>
 
-      <button
-        role="tab"
-        aria-controls="notes-tab"
-        aria-selected="false"
-        className={`${styles.tab} ${activeTab === 'notes' ? styles.active : ''}`}
-        onClick={() => setActiveTab('notes')}
-      >
-        Notes
-      </button>
+        <button
+          role="tab"
+          aria-controls="notes-tab"
+          aria-selected="false"
+          className={`${styles.tab} ${activeTab === 'notes' ? styles.active : ''}`}
+          onClick={() => setActiveTab('notes')}
+        >
+          Notes
+        </button>
+      </div>
+
+      {activeTab === 'lyrics' && <MobileLyricsSection song={song} />}
+      {activeTab === 'recordings' && <MobileRecordingsSecond />}
+      {activeTab === 'notes' && <MobileNotesSection />}
     </div>
   )
 }

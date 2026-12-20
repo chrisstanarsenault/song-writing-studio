@@ -1,0 +1,33 @@
+.mobileLyricsSectionContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.songDetails {
+  display: flex;
+  gap: 10px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.newSectionButton {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 101;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background-color: var(--color-violet);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}

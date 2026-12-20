@@ -5,7 +5,7 @@
 }
 
 .tab {
-  padding: 14px 20px;
+  padding: 20px;
   border: solid 1px var(--color-border);
   background-color: #fff;
   color: var(--color-violet);
@@ -18,4 +18,10 @@
 .tab.active {
   background-color: var(--color-violet);
   color: #fff;
+}
+
+.mobileSongLayoutContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
