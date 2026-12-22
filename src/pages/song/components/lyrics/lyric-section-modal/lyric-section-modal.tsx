@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import { toast } from 'react-toastify'
 
+import { useIsMobile } from '#utils/use-media-query'
+
 import type { LyricsSection } from '#globals/types/global-types.tsx'
 
 import { Modal } from '#globals/components/modal-portal/modal-portal.tsx'
@@ -21,6 +23,7 @@ interface LyricsSectionModalProps {
 
 export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: LyricsSectionModalProps) => {
   const titleId = useId()
+  const isMobile = useIsMobile()
 
   const [isSaving, setIsSaving] = useState(false)
   const [selectedChord, setSelectedChord] = useState<string>('')
@@ -113,7 +116,7 @@ export const LyricSectionModal = ({ onClose, onSave, sectionDetails, mode }: Lyr
                     type="text"
                     id="chords"
                     name="chords"
-                    placeholder="Add a chord name and press Add Chord"
+                    placeholder={isMobile ? 'Add a chord name...' : 'Add a chord name and press Add Chord'}
                     value={selectedChord}
                     onChange={event => setSelectedChord(event.target.value)}
                   />

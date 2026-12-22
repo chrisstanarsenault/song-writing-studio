@@ -1,6 +1,5 @@
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa6'
 import { MdEdit } from 'react-icons/md'
-import { IoIosMore } from 'react-icons/io'
 import { IoTrashOutline } from 'react-icons/io5'
 
 import styles from './mobile-lyrics-card.module.css'
