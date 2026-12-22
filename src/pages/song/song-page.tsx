@@ -114,6 +114,7 @@ const SongPage = () => {
   }
 
   const handleMoveDown = async (sectionId: string) => {
+    console.log('handleMoveDown:', sectionId)
     try {
       if (!song) throw new Error('Song not found')
 
@@ -262,10 +263,10 @@ const SongPage = () => {
           song={song}
           recordingsResult={recordingsResult}
           notesResult={notesResult}
-          onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
-          onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
-          onEdit={() => handleEdit(selectedSectionId ?? '')}
-          onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
+          onMoveUp={sectionId => handleMoveUp(sectionId)}
+          onMoveDown={sectionId => handleMoveDown(sectionId)}
+          onEdit={sectionId => handleEdit(sectionId)}
+          onDelete={sectionId => requestDeleteSection(sectionId)}
           onAddSection={() => setLyricModalState({ mode: 'create' })}
         />
       )}

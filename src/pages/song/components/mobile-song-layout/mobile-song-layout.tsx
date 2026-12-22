@@ -10,10 +10,10 @@ import styles from './mobile-song-layout.module.css'
 
 interface MobileSongLayoutProps {
   song: Song
-  onMoveDown: () => void
-  onMoveUp: () => void
-  onEdit: () => void
-  onDelete: () => void
+  onMoveDown: (sectionId: string) => void
+  onMoveUp: (sectionId: string) => void
+  onEdit: (sectionId: string) => void
+  onDelete: (sectionId: string) => void
   onAddSection: () => void
   recordingsResult: ListQueryResult<RecordingDetails>
   notesResult: ListQueryResult<NotesDetails>
@@ -67,7 +67,16 @@ export const MobileSongLayout = ({
         </button>
       </div>
 
-      {activeTab === 'lyrics' && <MobileLyricsSection song={song} />}
+      {activeTab === 'lyrics' && (
+        <MobileLyricsSection
+          song={song}
+          onAddSection={onAddSection}
+          onDelete={onDelete}
+          onEdit={onEdit}
+          onMoveUp={(sectionId: string) => onMoveUp(sectionId)}
+          onMoveDown={(sectionId: string) => onMoveDown(sectionId)}
+        />
+      )}
       {activeTab === 'recordings' && <MobileRecordingsSecond />}
       {activeTab === 'notes' && <MobileNotesSection />}
     </div>

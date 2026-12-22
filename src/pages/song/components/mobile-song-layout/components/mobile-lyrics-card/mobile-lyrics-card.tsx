@@ -10,11 +10,12 @@ interface MobileLyricsCardProps {
   isActive: boolean
   title: string
   chords: string[]
-  onSelect: () => void
-  onDelete: () => void
-  onEdit: () => void
-  onMoveUp: () => void
-  onMoveDown: () => void
+  sectionId: string
+  onSelect: (sectionId: string) => void
+  onDelete: (sectionId: string) => void
+  onEdit: (sectionId: string) => void
+  onMoveUp: (sectionId: string) => void
+  onMoveDown: (sectionId: string) => void
 }
 
 export const MobileLyricsCard = ({
@@ -22,6 +23,7 @@ export const MobileLyricsCard = ({
   isActive,
   title,
   chords,
+  sectionId,
   onSelect,
   onDelete,
   onEdit,
@@ -29,24 +31,21 @@ export const MobileLyricsCard = ({
   onMoveDown
 }: MobileLyricsCardProps) => {
   return (
-    <section className={styles.lyricCardContainer}>
+    <section className={`${styles.lyricCardContainer} ${isActive ? styles.active : ''}`}>
       <header className={styles.lyricCardHeader}>
         <h3 className={styles.lyricCardTitle}>{title}</h3>
         <div className={styles.lyricCardHeaderActions}>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveDown()}>
+          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveDown(sectionId)}>
             <FaArrowDown aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveUp()}>
+          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveUp(sectionId)}>
             <FaArrowUp aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onEdit()}>
+          <button className={styles.lyricCardHeaderActionButton} onClick={() => onEdit(sectionId)}>
             <MdEdit aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onDelete()}>
+          <button className={styles.lyricCardHeaderActionButton} onClick={() => onDelete(sectionId)}>
             <IoTrashOutline aria-hidden="true" />
-          </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onSelect()}>
-            <IoIosMore aria-hidden="true" />
           </button>
         </div>
       </header>
