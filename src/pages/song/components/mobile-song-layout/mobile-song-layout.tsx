@@ -77,8 +77,8 @@ export const MobileSongLayout = ({
           onMoveDown={(sectionId: string) => onMoveDown(sectionId)}
         />
       )}
-      {activeTab === 'recordings' && <MobileRecordingsSecond />}
-      {activeTab === 'notes' && <MobileNotesSection />}
+      {activeTab === 'recordings' && <MobileRecordingsSecond recordingsResult={recordingsResult} />}
+      {activeTab === 'notes' && <MobileNotesSection notesResult={notesResult} />}
     </div>
   )
 }

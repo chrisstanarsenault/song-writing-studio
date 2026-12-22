@@ -168,14 +168,6 @@ const SongPage = () => {
 
   const sectionToDelete = song?.sections?.find(section => section.id === sectionIdToDelete)
 
-  const handleSelectSection = (id: string) => {
-    if (selectedSectionId === id) {
-      setSelectedSectionId(null)
-    } else {
-      setSelectedSectionId(id)
-    }
-  }
-
   const handleArchiveSong = async (songId: string) => {
     if (!song) return
 

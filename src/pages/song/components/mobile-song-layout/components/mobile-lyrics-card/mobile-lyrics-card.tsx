@@ -10,7 +10,6 @@ interface MobileLyricsCardProps {
   title: string
   chords: string[]
   sectionId: string
-  onSelect: (sectionId: string) => void
   onDelete: (sectionId: string) => void
   onEdit: (sectionId: string) => void
   onMoveUp: (sectionId: string) => void
@@ -23,7 +22,6 @@ export const MobileLyricsCard = ({
   title,
   chords,
   sectionId,
-  onSelect,
   onDelete,
   onEdit,
   onMoveUp,

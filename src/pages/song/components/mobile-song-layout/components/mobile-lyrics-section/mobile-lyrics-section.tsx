@@ -46,7 +46,6 @@ export const MobileLyricsSection = ({
             isActive={true}
             title={section.title || 'Untitled'}
             chords={section.chords}
-            onSelect={() => {}}
             onDelete={() => onDelete(section.id)}
             onEdit={() => onEdit(section.id)}
             onMoveUp={() => onMoveUp(section.id)}
