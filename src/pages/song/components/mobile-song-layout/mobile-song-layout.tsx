@@ -1,22 +1,22 @@
 import { useState } from 'react'
 
-import type { Song, RecordingDetails, NotesDetails, ListQueryResult } from '#globals/types/global-types'
+import type { Song, RecordingDetails, NotesDetails } from '#globals/types/global-types'
 
 import { MobileLyricsSection } from './components/mobile-lyrics-section/mobile-lyrics-section'
-import { MobileRecordingsSecond } from './components/mobile-recordings-sections/mobile-recordings-second'
+import { MobileRecordingsSection } from './components/mobile-recordings-section/mobile-recordings-section'
 import { MobileNotesSection } from './components/mobile-notes-section/mobile-notes-section'
 
 import styles from './mobile-song-layout.module.css'
 
 interface MobileSongLayoutProps {
   song: Song
+  recordingsResult: RecordingDetails[] | undefined
+  notesResult: NotesDetails[] | undefined
   onMoveDown: (sectionId: string) => void
   onMoveUp: (sectionId: string) => void
   onEdit: (sectionId: string) => void
   onDelete: (sectionId: string) => void
   onAddSection: () => void
-  recordingsResult: ListQueryResult<RecordingDetails>
-  notesResult: ListQueryResult<NotesDetails>
 }
 
 type Tab = 'lyrics' | 'recordings' | 'notes'
@@ -77,7 +77,9 @@ export const MobileSongLayout = ({
           onMoveDown={(sectionId: string) => onMoveDown(sectionId)}
         />
       )}
-      {activeTab === 'recordings' && <MobileRecordingsSecond recordingsResult={recordingsResult} />}
+      {activeTab === 'recordings' && (
+        <MobileRecordingsSection recordingsResult={recordingsResult} songSections={song.sections} songId={song.id} />
+      )}
       {activeTab === 'notes' && <MobileNotesSection notesResult={notesResult} />}
     </div>
   )

@@ -253,7 +253,7 @@ const SongPage = () => {
       ) : (
         <MobileSongLayout
           song={song}
-          recordingsResult={recordingsResult}
+          recordingsResult={recordingsResult?.items}
           notesResult={notesResult}
           onMoveUp={sectionId => handleMoveUp(sectionId)}
           onMoveDown={sectionId => handleMoveDown(sectionId)}
