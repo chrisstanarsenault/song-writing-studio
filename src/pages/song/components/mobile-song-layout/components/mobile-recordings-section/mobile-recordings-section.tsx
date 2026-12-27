@@ -28,7 +28,6 @@ type UpdateRecordingFormInput = {
 }
 
 export const MobileRecordingsSection = ({ recordingsResult, songSections, songId }: MobileRecordingsSectionProps) => {
-  const [recordings, setRecordings] = useState<RecordingDetails[] | undefined>(recordingsResult)
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
   const [recordingModalIsOpen, setRecordingModalIsOpen] = useState(false)
   const [updateRecordingModalIsOpen, setUpdateRecordingModalIsOpen] = useState(false)
@@ -40,8 +39,7 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
   const handleSectionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const sectionId = event.target.value
 
-    setSelectedSectionId(sectionId)
-    setRecordings(recordingsResult?.filter(recording => recording.sectionId === sectionId))
+    setSelectedSectionId(sectionId || null)
   }
 
   const handleSaveRecording = async (formData: RecordingFormInput) => {
@@ -51,11 +49,19 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
     setRecordingModalIsOpen(false)
   }
 
+  const filteredRecordings = recordingsResult?.filter(
+    recording => selectedSectionId === null || recording.sectionId === selectedSectionId
+  )
+
   return (
     <section className={styles.mobileRecordingsContainer}>
       <section className={styles.mobileRecordingsOptionsContainer}>
         <h3 className={styles.mobileRecordingsOptionsTitle}>Show takes for:</h3>
         <select className={styles.mobileRecordingsOptionsSelect} onChange={handleSectionChange}>
+          <option className={styles.mobileRecordingsOptionsOption} value="">
+            All sections
+          </option>
+
           {songSections.map(section => (
             <option key={section.id} className={styles.mobileRecordingsOptionsOption} value={section.id}>
               {section.title}
@@ -66,10 +72,10 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
 
       <GlobalButton onClick={() => setRecordingModalIsOpen(true)}>Record idea</GlobalButton>
 
-      {recordings && recordings.length === 0 ? (
+      {filteredRecordings && filteredRecordings.length === 0 ? (
         <p>No recordings found</p>
       ) : (
-        recordingsResult?.map(recording => (
+        filteredRecordings?.map(recording => (
           <RecordingCard
             key={recording.id}
             recording={recording}
