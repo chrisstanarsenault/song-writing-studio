@@ -49,6 +49,34 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
     setRecordingModalIsOpen(false)
   }
 
+  const requestEditRecording = (id: string, name: string) => {
+    setUpdateRecordingDetails({ id, name })
+    setUpdateRecordingModalIsOpen(true)
+  }
+
+  const handleUpdateRecording = async (input: UpdateRecordingFormInput): Promise<void> => {
+    if (!updateRecordingDetails) {
+      throw new Error('No recording selected')
+    }
+
+    await updateRecording(updateRecordingDetails.id, input)
+
+    setUpdateRecordingModalIsOpen(false)
+    setUpdateRecordingDetails(null)
+  }
+
+  const requestDeleteRecording = (id: string) => {
+    setRecordingIdToDelete(id)
+    setIsConfirmingDelete(true)
+  }
+
+  const handleDeleteRecording = async () => {
+    if (!recordingIdToDelete) return
+
+    await deleteRecording(recordingIdToDelete)
+    setIsConfirmingDelete(false)
+  }
+
   const filteredRecordings = recordingsResult?.filter(
     recording => selectedSectionId === null || recording.sectionId === selectedSectionId
   )
@@ -80,8 +108,8 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
             key={recording.id}
             recording={recording}
             sectionTitle={songSections.find(section => section.id === recording.sectionId)?.title ?? null}
-            handleOnEdit={() => setUpdateRecordingModalIsOpen(true)}
-            handleOnRemove={() => setIsConfirmingDelete(true)}
+            handleOnEdit={() => requestEditRecording(recording.id, recording.name)}
+            handleOnRemove={() => requestDeleteRecording(recording.id)}
           />
         ))
       )}
@@ -92,6 +120,26 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
           handleSubmit={handleSaveRecording}
           sectionId={selectedSectionId}
           songId={songId}
+        />
+      )}
+
+      {updateRecordingModalIsOpen && (
+        <UpdateRecordingModal
+          onClose={() => setUpdateRecordingModalIsOpen(false)}
+          handleSubmit={handleUpdateRecording}
+          sectionId={selectedSectionId}
+          name={updateRecordingDetails?.name ?? ''}
+        />
+      )}
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete Recording"
+          message="Are you sure you want to delete this recording?"
+          onConfirm={handleDeleteRecording}
+          onCancel={() => setIsConfirmingDelete(false)}
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
         />
       )}
     </section>
