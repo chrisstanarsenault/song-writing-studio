@@ -34,13 +34,18 @@ export const NotesCard = ({ note, sectionTitle, handleOnRemove, handleOnEdit }: 
 
         <div className={styles.notesCardHeaderButtons}>
           <button
+            aria-label="Edit note"
             className={styles.notesCardHeaderButton}
             onClick={() => handleOnEdit(note.id, { name: note.name, content: note.content })}
           >
             <MdModeEdit />
           </button>
 
-          <button className={styles.notesCardHeaderButton} onClick={() => handleOnRemove(note.id)}>
+          <button
+            aria-label="Delete note"
+            className={styles.notesCardHeaderButton}
+            onClick={() => handleOnRemove(note.id)}
+          >
             <MdDelete />
           </button>
         </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 
 import { addRecording, updateRecording, deleteRecording } from '#features/recordings/recording-data.ts'
 
@@ -39,6 +40,7 @@ export const MobileRecordingsSection = ({
   const [updateRecordingDetails, setUpdateRecordingDetails] = useState<UpdateRecordingDetails | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [recordingIdToDelete, setRecordingIdToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const handleSaveRecording = async (formData: RecordingFormInput) => {
     if (!songId) throw new Error('Song not found')
 
@@ -67,11 +69,19 @@ export const MobileRecordingsSection = ({
     setIsConfirmingDelete(true)
   }
 
-  const handleDeleteRecording = async () => {
-    if (!recordingIdToDelete) return
-
-    await deleteRecording(recordingIdToDelete)
-    setIsConfirmingDelete(false)
+  const handleDeleteRecording = async (): Promise<void> => {
+    if (!recordingIdToDelete || isDeleting) return
+    setIsDeleting(true)
+    try {
+      await deleteRecording(recordingIdToDelete)
+      setIsConfirmingDelete(false)
+      setRecordingIdToDelete(null)
+    } catch (error) {
+      console.error('Failed to delete recording', error)
+      toast.error('Failed to delete recording. Please try again.')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const filteredRecordings = recordingsResult?.filter(
@@ -122,6 +132,7 @@ export const MobileRecordingsSection = ({
         <ConfirmationModal
           title="Delete Recording"
           message="Are you sure you want to delete this recording?"
+          isPending={isDeleting}
           onConfirm={handleDeleteRecording}
           onCancel={() => setIsConfirmingDelete(false)}
           confirmLabel="Delete"

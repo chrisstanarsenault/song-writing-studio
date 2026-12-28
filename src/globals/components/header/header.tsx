@@ -48,7 +48,7 @@ const Header = ({
 
       {archiveIcon && (
         <button
-          aria-label="Archive song"
+          aria-label={isArchived ? 'Restore song' : 'Archive song'}
           className={styles.archiveIcon}
           onClick={isArchived ? restoreOnClick : archiveOnClick}
         >

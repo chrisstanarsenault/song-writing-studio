@@ -10,10 +10,10 @@ import styles from './desktop-song-layout.module.css'
 
 interface DesktopSongLayoutProps {
   song: Song
-  onMoveDown: () => void
-  onMoveUp: () => void
-  onEdit: () => void
-  onDelete: () => void
+  onMoveDown: (sectionId: string) => void
+  onMoveUp: (sectionId: string) => void
+  onEdit: (sectionId: string) => void
+  onDelete: (sectionId: string) => void
   onAddSection: () => void
   recordingsResult: ListQueryResult<RecordingDetails>
   notesResult: ListQueryResult<NotesDetails>
@@ -80,10 +80,10 @@ export const DesktopSongLayout = ({
               {...section}
               isSelected={section.id === selectedSectionId}
               onSelect={() => handleSelectSection(section.id)}
-              onMoveDown={onMoveDown}
-              onMoveUp={onMoveUp}
-              onEdit={onEdit}
-              onDelete={onDelete}
+              onMoveDown={() => onMoveDown(section.id)}
+              onMoveUp={() => onMoveUp(section.id)}
+              onEdit={() => onEdit(section.id)}
+              onDelete={() => onDelete(section.id)}
             />
           ))}
 
@@ -94,7 +94,7 @@ export const DesktopSongLayout = ({
 
         <RecordingNotesContainer
           songId={song.id}
-          sectionId={selectedSectionId}
+          sectionId={song.sections.some(section => section.id === selectedSectionId) ? selectedSectionId : null}
           sections={song.sections ?? []}
           recordingsResult={recordingsResult}
           notesResult={notesResult}

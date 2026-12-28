@@ -234,6 +234,7 @@ const LibraryPage = () => {
             onClick={() => {
               createNewSong()
             }}
+            aria-label="Create new song"
             className={styles.mobileNewSongButton}
           >
             <FaPlus />

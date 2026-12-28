@@ -3,10 +3,12 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Song, NotesDetails, RecordingDetails, RecordingFormInput } from '#globals/types/global-types'
-import { addNote } from '#features/notes/notes-data'
-import { addRecording } from '#features/recordings/recording-data'
+import { toast } from 'react-toastify'
+import { addNote, deleteNote } from '#features/notes/notes-data'
+import { addRecording, deleteRecording } from '#features/recordings/recording-data'
 import { MobileSongLayout } from './mobile-song-layout'
 
+vi.mock('react-toastify', () => ({ toast: { error: vi.fn() } }))
 vi.mock('#features/notes/notes-data', () => ({
   addNote: vi.fn().mockResolvedValue(undefined),
   updateNote: vi.fn(),
@@ -24,7 +26,12 @@ vi.mock('./components/mobile-lyrics-section/mobile-lyrics-section', () => ({
   MobileLyricsSection: () => <p>Lyrics workspace</p>
 }))
 vi.mock('#pages/song/components/recordings/recording-card/recording-card', () => ({
-  RecordingCard: ({ recording }: { recording: RecordingDetails }) => <h2>{recording.name}</h2>
+  RecordingCard: ({ recording, handleOnRemove }: { recording: RecordingDetails; handleOnRemove: () => void }) => (
+    <div>
+      <h2>{recording.name}</h2>
+      <button onClick={handleOnRemove}>Delete {recording.name}</button>
+    </div>
+  )
 }))
 vi.mock('#pages/song/components/recordings/recording-modal/recording-modal', () => ({
   RecordingModal: ({
@@ -100,8 +107,8 @@ function renderLayout() {
   render(
     <MobileSongLayout
       song={song}
-      recordingsResult={recordings}
-      notesResult={notes}
+      recordingsResult={{ status: 'success', items: recordings }}
+      notesResult={{ status: 'success', items: notes }}
       onMoveDown={vi.fn()}
       onMoveUp={vi.fn()}
       onEdit={vi.fn()}
@@ -154,4 +161,60 @@ test.each(['a', null])('creates notes and recordings with the selected associati
   await waitFor(() =>
     expect(addRecording).toHaveBeenCalledWith(expect.objectContaining({ songId: song.id, sectionId }))
   )
+})
+
+test('arrow keys move focus and selection between named tab panels', async () => {
+  const user = userEvent.setup()
+  renderLayout()
+  screen.getByRole('tab', { name: 'Lyrics' }).focus()
+  await user.keyboard('{ArrowRight}')
+  expect(screen.getByRole('tab', { name: 'Recordings' })).toHaveFocus()
+  expect(screen.getByRole('tabpanel', { name: 'Recordings' })).toBeInTheDocument()
+  await user.keyboard('{End}')
+  expect(screen.getByRole('tab', { name: 'Notes' })).toHaveFocus()
+  await user.keyboard('{Home}')
+  expect(screen.getByRole('tab', { name: 'Lyrics' })).toHaveFocus()
+})
+test('distinguishes attachment loading and failures from empty results', async () => {
+  const user = userEvent.setup()
+  render(
+    <MobileSongLayout
+      song={song}
+      recordingsResult={undefined}
+      notesResult={{ status: 'error' }}
+      onMoveDown={vi.fn()}
+      onMoveUp={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      onAddSection={vi.fn()}
+    />
+  )
+  await user.click(screen.getByRole('tab', { name: 'Recordings' }))
+  expect(screen.getByRole('status')).toHaveTextContent('Loading recordings')
+  expect(screen.queryByText('No recordings found')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('tab', { name: 'Notes' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load notes')
+  expect(screen.queryByText('No notes found')).not.toBeInTheDocument()
+})
+
+test.each(['Notes', 'Recordings'])('keeps %s deletion open after failure and allows retry', async tab => {
+  const user = userEvent.setup()
+  const remove = tab === 'Notes' ? vi.mocked(deleteNote) : vi.mocked(deleteRecording)
+  remove.mockRejectedValueOnce(new Error('Database unavailable')).mockResolvedValueOnce(undefined)
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  renderLayout()
+  await user.click(screen.getByRole('tab', { name: tab }))
+  await user.click(
+    tab === 'Notes'
+      ? screen.getAllByRole('button', { name: 'Delete note' })[0]
+      : screen.getByRole('button', { name: 'Delete Take a' })
+  )
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(toast.error).toHaveBeenCalled())
+  expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument())
+  expect(remove).toHaveBeenCalledTimes(2)
+  expect(remove).toHaveBeenLastCalledWith(tab === 'Notes' ? 'note-a' : 'take-a')
+  vi.restoreAllMocks()
 })

@@ -40,3 +40,12 @@
     width: 100%;
   }
 }
+
+.recordingForm audio {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.recordingButtonsContainer {
+  flex-wrap: wrap;
+}

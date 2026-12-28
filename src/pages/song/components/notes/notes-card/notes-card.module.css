@@ -55,3 +55,18 @@
   color: #000;
   white-space: pre-wrap;
 }
+
+.notesCardTitle,
+.notesCardContentSectionItem {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.notesCardHeader {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.notesCardHeaderButton {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}

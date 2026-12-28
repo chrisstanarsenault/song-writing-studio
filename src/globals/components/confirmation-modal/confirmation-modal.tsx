@@ -38,7 +38,7 @@ export const ConfirmationModal = ({
   }
 
   return (
-    <Modal onClose={handleCancel} titleId={titleId}>
+    <Modal onClose={handleCancel} titleId={titleId} isPending={isPending}>
       <section className={styles.confirmationModalContainer}>
         <h2 id={titleId} className={styles.title}>
           {title}

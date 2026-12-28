@@ -52,3 +52,23 @@
   word-break: break-word;
   white-space: pre-wrap;
 }
+
+.lyricCardHeader {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lyricCardTitle {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lyricCardHeaderActions {
+  flex-wrap: wrap;
+}
+.lyricCardHeaderActionButton {
+  min-width: 44px;
+  min-height: 44px;
+}
+.lyricChordsContainer {
+  flex-wrap: wrap;
+  gap: 12px;
+}

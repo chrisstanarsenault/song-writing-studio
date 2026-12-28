@@ -6,17 +6,17 @@
   z-index: 100;
   height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
 
-  @media (min-width: 768px) {
+  @media (min-width: 769px) {
     display: none;
     position: relative;
   }
 }
 
 .mobileNavList {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
-  padding: 0 20px;
+  padding: 0 8px;
   margin: 16px 0;
 }
 
@@ -34,7 +34,7 @@
   align-items: center;
   width: 100%;
   text-align: center;
-  padding: 15px 25px;
+  padding: 12px 4px;
   border-radius: 10px;
   transition: all 0.3s ease;
   height: 100%;

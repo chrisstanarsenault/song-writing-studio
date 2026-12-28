@@ -54,3 +54,14 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.tab {
+  min-width: 0;
+  padding: 16px 8px;
+}

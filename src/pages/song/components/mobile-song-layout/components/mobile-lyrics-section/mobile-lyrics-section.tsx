@@ -33,14 +33,15 @@ export const MobileLyricsSection = ({
       <section className={styles.songDetails}>
         <p>{song.songKey || 'Unknown key'}</p>
         <p>·</p>
-        <p>{song.bpm + ' BPM' || 'No BPM set'}</p>
+        <p>{song.bpm === null ? 'No BPM set' : `${song.bpm} BPM`}</p>
         <p>·</p>
-        <p>{song.tuning + ' tuning' || 'No tuning set'}</p>
+        <p>{song.tuning ? `${song.tuning} tuning` : 'No tuning set'}</p>
       </section>
 
       {song.sections.map(section => {
         return (
           <MobileLyricsCard
+            key={section.id}
             sectionId={section.id}
             lyrics={section.lyrics || ''}
             isActive={true}

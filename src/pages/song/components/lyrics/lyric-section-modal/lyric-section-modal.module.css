@@ -84,3 +84,13 @@ form .submitButton {
   border-radius: 5px;
   color: #fff;
 }
+
+.newLyricModalFormItem .newLyricModalFormItemChordsContainer .newLyricModalFormItemChordsContainer {
+  flex-wrap: wrap;
+}
+.newLyricModalFormItem .newLyricModalFormItemChordsContainer .newLyricModalFormItemChordsInput {
+  flex-wrap: wrap;
+}
+.newLyricModalFormItem .newLyricModalFormItemChordsContainer .newLyricModalFormItemChordsInput input {
+  min-width: 0;
+}

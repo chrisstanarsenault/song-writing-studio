@@ -84,3 +84,18 @@
   visibility: visible;
   opacity: 1;
 }
+
+@media (max-width: 768px) {
+  .headerContainer > div {
+    min-width: 0;
+  }
+  .titleContainer {
+    flex-wrap: wrap;
+  }
+  .title {
+    overflow-wrap: anywhere;
+  }
+  .archiveIcon {
+    flex-shrink: 0;
+  }
+}

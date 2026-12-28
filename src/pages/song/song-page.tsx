@@ -34,7 +34,6 @@ type SectionModalState = { mode: 'create' } | { mode: 'edit'; sectionId: string 
 const SongPage = () => {
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [lyricModalState, setLyricModalState] = useState<SectionModalState>(null)
-  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [sectionIdToDelete, setSectionIdToDelete] = useState<string | null>(null)
   const [isDeletingSection, setIsDeletingSection] = useState(false)
@@ -155,12 +154,11 @@ const SongPage = () => {
 
       await deleteSection(song.id, sectionId)
 
-      setSelectedSectionId(current => (current === sectionId ? null : current))
       setSectionIdToDelete(null)
       setIsConfirmingDelete(false)
     } catch (error) {
       toast.error('Failed to delete section')
-      throw error
+      console.error('Failed to delete section', error)
     } finally {
       setIsDeletingSection(false)
     }
@@ -244,17 +242,17 @@ const SongPage = () => {
           song={song}
           recordingsResult={recordingsResult}
           notesResult={notesResult}
-          onMoveUp={() => handleMoveUp(selectedSectionId ?? '')}
-          onMoveDown={() => handleMoveDown(selectedSectionId ?? '')}
-          onEdit={() => handleEdit(selectedSectionId ?? '')}
-          onDelete={() => requestDeleteSection(selectedSectionId ?? '')}
+          onMoveUp={handleMoveUp}
+          onMoveDown={handleMoveDown}
+          onEdit={handleEdit}
+          onDelete={requestDeleteSection}
           onAddSection={() => setLyricModalState({ mode: 'create' })}
         />
       ) : (
         <MobileSongLayout
           song={song}
-          recordingsResult={recordingsResult?.items}
-          notesResult={notesResult?.items ?? []}
+          recordingsResult={recordingsResult}
+          notesResult={notesResult}
           onMoveUp={sectionId => handleMoveUp(sectionId)}
           onMoveDown={sectionId => handleMoveDown(sectionId)}
           onEdit={sectionId => handleEdit(sectionId)}

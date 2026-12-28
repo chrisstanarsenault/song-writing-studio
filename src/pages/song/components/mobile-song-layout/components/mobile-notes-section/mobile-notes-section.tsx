@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 
 import { addNote, updateNote, deleteNote } from '#features/notes/notes-data.ts'
 
@@ -24,6 +25,7 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
   const [noteModalState, setNoteModalState] = useState<NoteModalState>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [noteIdToDelete, setNoteIdToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleAddNote = async (input: NoteFormInput): Promise<void> => {
     await addNote({
@@ -50,11 +52,18 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
   }
 
   const handleDeleteNote = async (): Promise<void> => {
-    if (!noteIdToDelete) return
-
-    await deleteNote(noteIdToDelete)
-    setIsConfirmingDelete(false)
-    setNoteModalState(null)
+    if (!noteIdToDelete || isDeleting) return
+    setIsDeleting(true)
+    try {
+      await deleteNote(noteIdToDelete)
+      setIsConfirmingDelete(false)
+      setNoteIdToDelete(null)
+    } catch (error) {
+      console.error('Failed to delete note', error)
+      toast.error('Failed to delete note. Please try again.')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const filteredNotes = notesResult.filter(note => sectionId === null || note.sectionId === sectionId)
@@ -105,8 +114,9 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
 
       {isConfirmingDelete && (
         <ConfirmationModal
-          title="Delete Recording"
-          message="Are you sure you want to delete this recording?"
+          title="Delete note"
+          message="Are you sure you want to delete this note?"
+          isPending={isDeleting}
           onConfirm={handleDeleteNote}
           onCancel={() => setIsConfirmingDelete(false)}
           confirmLabel="Delete"

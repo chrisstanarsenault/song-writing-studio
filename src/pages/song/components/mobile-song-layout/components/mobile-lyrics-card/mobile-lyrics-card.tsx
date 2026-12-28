@@ -32,16 +32,32 @@ export const MobileLyricsCard = ({
       <header className={styles.lyricCardHeader}>
         <h3 className={styles.lyricCardTitle}>{title}</h3>
         <div className={styles.lyricCardHeaderActions}>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveDown(sectionId)}>
+          <button
+            aria-label="Move section down"
+            className={styles.lyricCardHeaderActionButton}
+            onClick={() => onMoveDown(sectionId)}
+          >
             <FaArrowDown aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onMoveUp(sectionId)}>
+          <button
+            aria-label="Move section up"
+            className={styles.lyricCardHeaderActionButton}
+            onClick={() => onMoveUp(sectionId)}
+          >
             <FaArrowUp aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onEdit(sectionId)}>
+          <button
+            aria-label="Edit section"
+            className={styles.lyricCardHeaderActionButton}
+            onClick={() => onEdit(sectionId)}
+          >
             <MdEdit aria-hidden="true" />
           </button>
-          <button className={styles.lyricCardHeaderActionButton} onClick={() => onDelete(sectionId)}>
+          <button
+            aria-label="Delete section"
+            className={styles.lyricCardHeaderActionButton}
+            onClick={() => onDelete(sectionId)}
+          >
             <IoTrashOutline aria-hidden="true" />
           </button>
         </div>

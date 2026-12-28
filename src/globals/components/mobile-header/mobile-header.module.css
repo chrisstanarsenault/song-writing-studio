@@ -9,7 +9,7 @@
   background-color: #172238;
   color: #fff;
 
-  @media (min-width: 780px) {
+  @media (min-width: 769px) {
     display: none;
   }
 
@@ -24,7 +24,7 @@
   }
 
   .mobileHeaderTitle {
-    font-size: 20px;
+    font-size: clamp(16px, 4.5vw, 20px);
     font-weight: 600;
     margin-left: auto;
   }
