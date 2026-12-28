@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import type { Song, RecordingDetails, NotesDetails } from '#globals/types/global-types'
 
@@ -32,6 +32,11 @@ export const MobileSongLayout = ({
   onAddSection
 }: MobileSongLayoutProps) => {
   const [activeTab, setActiveTab] = useState<Tab>('lyrics')
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
+  const sectionFilterId = useId()
+
+  const sectionId = song.sections.some(section => section.id === selectedSectionId) ? selectedSectionId : null
+  const selectedSection = song.sections.find(section => section.id === sectionId)
 
   return (
     <div className={styles.mobileSongLayoutContainer}>
@@ -39,7 +44,7 @@ export const MobileSongLayout = ({
         <button
           role="tab"
           aria-controls="lyrics-tab"
-          aria-selected="true"
+          aria-selected={activeTab === 'lyrics'}
           className={`${styles.tab} ${activeTab === 'lyrics' ? styles.active : ''}`}
           onClick={() => setActiveTab('lyrics')}
         >
@@ -49,7 +54,7 @@ export const MobileSongLayout = ({
         <button
           role="tab"
           aria-controls="recordings-tab"
-          aria-selected="false"
+          aria-selected={activeTab === 'recordings'}
           className={`${styles.tab} ${activeTab === 'recordings' ? styles.active : ''}`}
           onClick={() => setActiveTab('recordings')}
         >
@@ -59,13 +64,39 @@ export const MobileSongLayout = ({
         <button
           role="tab"
           aria-controls="notes-tab"
-          aria-selected="false"
+          aria-selected={activeTab === 'notes'}
           className={`${styles.tab} ${activeTab === 'notes' ? styles.active : ''}`}
           onClick={() => setActiveTab('notes')}
         >
           Notes
         </button>
       </div>
+
+      {activeTab !== 'lyrics' && (
+        <div className={styles.sectionFilter}>
+          <label htmlFor={sectionFilterId} className={styles.sectionFilterLabel}>
+            Show items for:
+          </label>
+          <select
+            id={sectionFilterId}
+            className={styles.sectionFilterSelect}
+            value={sectionId ?? ''}
+            onChange={event => setSelectedSectionId(event.target.value || null)}
+          >
+            <option value="">All sections</option>
+            {song.sections.map(section => (
+              <option key={section.id} value={section.id}>
+                {section.title || 'Untitled section'}
+              </option>
+            ))}
+          </select>
+          <p className={styles.sectionFilterHint}>
+            {sectionId === null
+              ? 'New recordings and notes will be attached to the entire song.'
+              : `New recordings and notes will be attached to ${selectedSection?.title || 'the selected section'}.`}
+          </p>
+        </div>
+      )}
 
       {activeTab === 'lyrics' && (
         <MobileLyricsSection
@@ -78,9 +109,21 @@ export const MobileSongLayout = ({
         />
       )}
       {activeTab === 'recordings' && (
-        <MobileRecordingsSection recordingsResult={recordingsResult} songSections={song.sections} songId={song.id} />
+        <MobileRecordingsSection
+          recordingsResult={recordingsResult}
+          songSections={song.sections}
+          songId={song.id}
+          sectionId={sectionId}
+        />
       )}
-      {activeTab === 'notes' && <MobileNotesSection notesResult={notesResult} />}
+      {activeTab === 'notes' && (
+        <MobileNotesSection
+          notesResult={notesResult ?? []}
+          songSections={song.sections}
+          songId={song.id}
+          sectionId={sectionId}
+        />
+      )}
     </div>
   )
 }

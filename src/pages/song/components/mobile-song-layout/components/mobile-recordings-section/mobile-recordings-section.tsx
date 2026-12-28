@@ -16,6 +16,7 @@ interface MobileRecordingsSectionProps {
   recordingsResult: RecordingDetails[] | undefined
   songSections: LyricsSection[]
   songId: string
+  sectionId: string | null
 }
 
 type UpdateRecordingDetails = {
@@ -27,21 +28,17 @@ type UpdateRecordingFormInput = {
   name: string
 }
 
-export const MobileRecordingsSection = ({ recordingsResult, songSections, songId }: MobileRecordingsSectionProps) => {
-  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
+export const MobileRecordingsSection = ({
+  recordingsResult,
+  songSections,
+  songId,
+  sectionId
+}: MobileRecordingsSectionProps) => {
   const [recordingModalIsOpen, setRecordingModalIsOpen] = useState(false)
   const [updateRecordingModalIsOpen, setUpdateRecordingModalIsOpen] = useState(false)
   const [updateRecordingDetails, setUpdateRecordingDetails] = useState<UpdateRecordingDetails | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [recordingIdToDelete, setRecordingIdToDelete] = useState<string | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
-
-  const handleSectionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const sectionId = event.target.value
-
-    setSelectedSectionId(sectionId || null)
-  }
-
   const handleSaveRecording = async (formData: RecordingFormInput) => {
     if (!songId) throw new Error('Song not found')
 
@@ -78,26 +75,11 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
   }
 
   const filteredRecordings = recordingsResult?.filter(
-    recording => selectedSectionId === null || recording.sectionId === selectedSectionId
+    recording => sectionId === null || recording.sectionId === sectionId
   )
 
   return (
     <section className={styles.mobileRecordingsContainer}>
-      <section className={styles.mobileRecordingsOptionsContainer}>
-        <h3 className={styles.mobileRecordingsOptionsTitle}>Show takes for:</h3>
-        <select className={styles.mobileRecordingsOptionsSelect} onChange={handleSectionChange}>
-          <option className={styles.mobileRecordingsOptionsOption} value="">
-            All sections
-          </option>
-
-          {songSections.map(section => (
-            <option key={section.id} className={styles.mobileRecordingsOptionsOption} value={section.id}>
-              {section.title}
-            </option>
-          ))}
-        </select>
-      </section>
-
       <GlobalButton onClick={() => setRecordingModalIsOpen(true)}>Record idea</GlobalButton>
 
       {filteredRecordings && filteredRecordings.length === 0 ? (
@@ -107,7 +89,11 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
           <RecordingCard
             key={recording.id}
             recording={recording}
-            sectionTitle={songSections.find(section => section.id === recording.sectionId)?.title ?? null}
+            sectionTitle={
+              recording.sectionId === null
+                ? 'Entire song'
+                : songSections.find(section => section.id === recording.sectionId)?.title || 'Untitled section'
+            }
             handleOnEdit={() => requestEditRecording(recording.id, recording.name)}
             handleOnRemove={() => requestDeleteRecording(recording.id)}
           />
@@ -118,7 +104,7 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
         <RecordingModal
           onClose={() => setRecordingModalIsOpen(false)}
           handleSubmit={handleSaveRecording}
-          sectionId={selectedSectionId}
+          sectionId={sectionId}
           songId={songId}
         />
       )}
@@ -127,7 +113,7 @@ export const MobileRecordingsSection = ({ recordingsResult, songSections, songId
         <UpdateRecordingModal
           onClose={() => setUpdateRecordingModalIsOpen(false)}
           handleSubmit={handleUpdateRecording}
-          sectionId={selectedSectionId}
+          sectionId={sectionId}
           name={updateRecordingDetails?.name ?? ''}
         />
       )}

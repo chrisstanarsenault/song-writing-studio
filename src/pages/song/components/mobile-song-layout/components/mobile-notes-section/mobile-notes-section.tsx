@@ -1,9 +1,91 @@
-import type { NotesDetails, ListQueryResult } from '#globals/types/global-types'
+import { useState } from 'react'
+
+import { addNote, updateNote } from '#features/notes/notes-data.ts'
+
+import type { NotesDetails, LyricsSection, NoteFormInput } from '#globals/types/global-types'
+
+import { NotesCard } from '#pages/song/components/notes/notes-card/notes-card'
+import { GlobalButton } from '#globals/components/global-button/global-button'
+import { NotesModal } from '#pages/song/components/notes/notes-modal/notes-modal'
+
+import styles from './mobile-notes-section.module.css'
 
 interface MobileNotesSectionProps {
-  notesResult: ListQueryResult<NotesDetails>
+  notesResult: NotesDetails[]
+  songId: string
+  sectionId: string | null
+  songSections: LyricsSection[]
 }
 
-export const MobileNotesSection = ({ notesResult }: MobileNotesSectionProps) => {
-  return <div>MobileNotesSection {notesResult?.status === 'success' ? notesResult.items.length : 0} notes</div>
+type NoteModalState = { mode: 'create' } | { mode: 'edit'; note: NotesDetails } | null
+
+export const MobileNotesSection = ({ notesResult, songId, sectionId, songSections }: MobileNotesSectionProps) => {
+  const [noteModalState, setNoteModalState] = useState<NoteModalState>(null)
+
+  const handleAddNote = async (input: NoteFormInput): Promise<void> => {
+    await addNote({
+      ...input,
+      songId,
+      sectionId
+    })
+
+    setNoteModalState(null)
+  }
+
+  const handleEditNote = async (input: NoteFormInput): Promise<void> => {
+    if (noteModalState?.mode !== 'edit') {
+      throw new Error('No note selected')
+    }
+
+    await updateNote(noteModalState.note.id, input)
+    setNoteModalState(null)
+  }
+
+  const filteredNotes = notesResult.filter(note => sectionId === null || note.sectionId === sectionId)
+
+  return (
+    <section className={styles.mobileNotesContainer}>
+      <GlobalButton onClick={() => setNoteModalState({ mode: 'create' })}>Add Note</GlobalButton>
+
+      {filteredNotes.length === 0 && <p>No notes found</p>}
+
+      {filteredNotes.map(note => (
+        <NotesCard
+          key={note.id}
+          note={note}
+          sectionTitle={
+            note.sectionId === null
+              ? 'Entire song'
+              : songSections.find(section => section.id === note.sectionId)?.title || 'Untitled section'
+          }
+          handleOnRemove={() => {}}
+          handleOnEdit={() => setNoteModalState({ mode: 'edit', note })}
+        />
+      ))}
+
+      {noteModalState?.mode === 'create' && (
+        <NotesModal
+          key="create"
+          mode="create"
+          onSave={handleAddNote}
+          onEdit={handleEditNote}
+          onClose={() => setNoteModalState(null)}
+        />
+      )}
+
+      {noteModalState?.mode === 'edit' && (
+        <NotesModal
+          key={noteModalState.note.id}
+          mode="edit"
+          details={{
+            name: noteModalState.note.name,
+            content: noteModalState.note.content
+          }}
+          onSave={handleAddNote}
+          onEdit={handleEditNote}
+          onClose={() => setNoteModalState(null)}
+        />
+      )}
+    </section>
+  )
 }

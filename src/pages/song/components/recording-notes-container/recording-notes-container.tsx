@@ -70,7 +70,12 @@ export const RecordingNotesContainer = ({
         ) : notesResult.status === 'error' ? (
           <p role="alert">Couldn’t load notes. Please reload to try again.</p>
         ) : notesResult.status === 'success' ? (
-          <NotesContainer songId={songId} sectionId={sectionId} sections={sections} notes={notesResult.items} />
+          <NotesContainer
+            songId={songId}
+            sectionId={sectionId}
+            sections={sections}
+            notes={notesResult.items.filter(note => sectionId === null || note.sectionId === sectionId)}
+          />
         ) : null)}
     </section>
   )
