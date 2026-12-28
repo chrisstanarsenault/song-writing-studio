@@ -10,6 +10,7 @@ interface SongsListDesktopProps {
   songs: Song[]
   filteredSongs: Song[]
   takesBySong: Map<string, number>
+  isCreating?: boolean
   newSongClick: () => void
   clearFilters: () => void
 }
@@ -19,6 +20,7 @@ export const SongsListDesktop = ({
   filteredSongs,
   takesBySong,
   newSongClick,
+  isCreating = false,
   clearFilters
 }: SongsListDesktopProps) => {
   return (
@@ -28,7 +30,7 @@ export const SongsListDesktop = ({
           <h4>No songs found</h4>
           <p>Create a new song to get started.</p>
 
-          <GlobalButton variant="primary" onClick={newSongClick}>
+          <GlobalButton variant="primary" onClick={newSongClick} disabled={isCreating}>
             Create new song
           </GlobalButton>
         </section>
@@ -69,7 +71,7 @@ export const SongsListDesktop = ({
             </tbody>
           </table>
 
-          <GlobalButton variant="primary" onClick={newSongClick}>
+          <GlobalButton variant="primary" onClick={newSongClick} disabled={isCreating}>
             Create new song
           </GlobalButton>
         </>

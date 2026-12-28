@@ -110,11 +110,11 @@ Local persistence is not a backup. Clearing site data, removing a browser profil
 1. Open **Data & Storage** and choose **Export complete backup**.
 2. Keep the downloaded JSON file somewhere safe. The export includes recording audio; it is not just song metadata.
 3. To transfer or restore a workspace, open **Data & Storage** in the destination browser and choose **Import a backup**.
-4. Select a compatible backup and confirm the import.
+4. Select a compatible backup and confirm **Replace workspace**. Restore replaces the current workspace; export it first if you want to keep a copy.
 
 Desktop users can also access backup actions from the library. Export files contain your songwriting material and audio; treat them as private files.
 
-Import currently uses `dexie-export-import` against the existing database. It is not a custom merge or conflict-resolution workflow. Keep a backup of any existing workspace before importing, and use a separate browser profile when checking recovery.
+Restore uses `dexie-export-import` to read the backup into a temporary database. It validates records and song/section/audio relationships before replacing the live workspace in one transaction. A failed restore leaves the current workspace unchanged. Repeated restores replace records rather than duplicating them; duplicate tag and status labels in an older export are consolidated. Restore supports database versions 6 and 7; older exports should be opened with a compatible app version first. Legacy Archived statuses are migrated to the separate archive field. Use a separate browser profile when checking recovery.
 
 Deleting a lyric section permanently deletes its linked notes and recordings. Permanently deleting a song removes its sections, notes, recording metadata, and audio. Archiving preserves that material and can be reversed.
 

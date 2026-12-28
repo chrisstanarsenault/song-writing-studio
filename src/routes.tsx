@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 
 import App from './App'
+import { PageError } from '#globals/components/page-error/page-error'
 import LibraryPage from './pages/library/library-page'
 import ArchivePage from './pages/archive/archive-page'
 import StoragePage from './pages/storage/storage-page'
@@ -10,14 +11,17 @@ export const routes: RouteObject[] = [
   {
     path: '/',
     element: <App />,
+    errorElement: <PageError />,
     children: [
       {
         index: true,
-        element: <LibraryPage />
+        element: <LibraryPage />,
+        errorElement: <PageError />
       },
       {
         path: '/archive',
-        element: <ArchivePage />
+        element: <ArchivePage />,
+        errorElement: <PageError />
       },
       {
         path: '/storage',

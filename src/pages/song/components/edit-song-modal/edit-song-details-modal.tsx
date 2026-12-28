@@ -30,6 +30,7 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
   const titleId = useId()
 
   const handleRequestModalClose = () => {
+    if (isSaving) return
     const isFormDirty =
       formData.title !== details.title ||
       formData.songKey !== details.songKey ||
@@ -85,7 +86,7 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
 
   return (
     <>
-      <Modal titleId={titleId} onClose={handleRequestModalClose}>
+      <Modal titleId={titleId} onClose={handleRequestModalClose} isPending={isSaving}>
         <section className={styles.modalOuterContainer}>
           <div className={styles.modalInnerContainer}>
             <div className={styles.modalContentContainer}>
@@ -94,113 +95,115 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
               <div className={styles.modalContent}>
                 <div className={styles.modalContentItem}>
                   <form onSubmit={handleSubmit} className={styles.modalContentForm}>
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="title">Title</label>
-                      <input
-                        autoFocus
-                        data-initial-focus
-                        type="text"
-                        id="title"
-                        placeholder="What is the title of the song..."
-                        value={formData.title ?? ''}
-                        onChange={event => setFormData({ ...formData, title: event.target.value ?? '' })}
-                      />
-                    </div>
+                    <fieldset disabled={isSaving} className={styles.formFields}>
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="title">Title</label>
+                        <input
+                          autoFocus
+                          data-initial-focus
+                          type="text"
+                          id="title"
+                          placeholder="What is the title of the song..."
+                          value={formData.title ?? ''}
+                          onChange={event => setFormData({ ...formData, title: event.target.value ?? '' })}
+                        />
+                      </div>
 
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="songKey">Song Key</label>
-                      <input
-                        type="text"
-                        id="songKey"
-                        placeholder="What is the key of the song..."
-                        value={formData.songKey ?? ''}
-                        onChange={event => setFormData({ ...formData, songKey: event.target.value ?? '' })}
-                      />
-                    </div>
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="songKey">Song Key</label>
+                        <input
+                          type="text"
+                          id="songKey"
+                          placeholder="What is the key of the song..."
+                          value={formData.songKey ?? ''}
+                          onChange={event => setFormData({ ...formData, songKey: event.target.value ?? '' })}
+                        />
+                      </div>
 
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="bpm">BPM</label>
-                      <input
-                        type="number"
-                        id="bpm"
-                        placeholder="What is the BPM of the song..."
-                        value={formData.bpm ?? ''}
-                        onChange={event =>
-                          setFormData({
-                            ...formData,
-                            bpm: event.target.value === '' ? null : Number(event.target.value)
-                          })
-                        }
-                      />
-                    </div>
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="bpm">BPM</label>
+                        <input
+                          type="number"
+                          id="bpm"
+                          placeholder="What is the BPM of the song..."
+                          value={formData.bpm ?? ''}
+                          onChange={event =>
+                            setFormData({
+                              ...formData,
+                              bpm: event.target.value === '' ? null : Number(event.target.value)
+                            })
+                          }
+                        />
+                      </div>
 
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="tuning">Tuning</label>
-                      <input
-                        type="text"
-                        id="tuning"
-                        placeholder="What is the tuning of the song..."
-                        value={formData.tuning ?? ''}
-                        onChange={event => setFormData({ ...formData, tuning: event.target.value ?? '' })}
-                      />
-                    </div>
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="tuning">Tuning</label>
+                        <input
+                          type="text"
+                          id="tuning"
+                          placeholder="What is the tuning of the song..."
+                          value={formData.tuning ?? ''}
+                          onChange={event => setFormData({ ...formData, tuning: event.target.value ?? '' })}
+                        />
+                      </div>
 
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="tags">Tags</label>
-                      <div>
-                        <select id="tags" value={selectedTag} onChange={event => setSelectedTag(event.target.value)}>
-                          <option value="">Choose a tag</option>
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="tags">Tags</label>
+                        <div>
+                          <select id="tags" value={selectedTag} onChange={event => setSelectedTag(event.target.value)}>
+                            <option value="">Choose a tag</option>
 
-                          {tagsList.map(tag => (
-                            <option key={tag} value={tag}>
-                              {tag}
+                            {tagsList.map(tag => (
+                              <option key={tag} value={tag}>
+                                {tag}
+                              </option>
+                            ))}
+                          </select>
+
+                          <GlobalButton
+                            variant="primary"
+                            type="button"
+                            disabled={!selectedTag || (formData.tags ?? []).includes(selectedTag)}
+                            onClick={() => handleAddTag(selectedTag)}
+                          >
+                            Add Tag
+                          </GlobalButton>
+                        </div>
+
+                        <div className={styles.tagListContainer}>
+                          {formData.tags?.map(tag => {
+                            return (
+                              <div key={tag} className={styles.selectedTagItem}>
+                                <p>{tag}</p>
+
+                                <button type="button" onClick={() => handleRemoveTag(tag)}>
+                                  X
+                                </button>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      <div className={styles.modalContentItem}>
+                        <label htmlFor="status">Status</label>
+                        <select
+                          id="status"
+                          value={formData.status ?? ''}
+                          onChange={event => setFormData({ ...formData, status: event.target.value as SongStatusType })}
+                        >
+                          {statusList.map(status => (
+                            <option key={status} value={status}>
+                              {status}
                             </option>
                           ))}
                         </select>
-
-                        <GlobalButton
-                          variant="primary"
-                          type="button"
-                          disabled={!selectedTag || (formData.tags ?? []).includes(selectedTag)}
-                          onClick={() => handleAddTag(selectedTag)}
-                        >
-                          Add Tag
-                        </GlobalButton>
                       </div>
 
-                      <div className={styles.tagListContainer}>
-                        {formData.tags?.map(tag => {
-                          return (
-                            <div key={tag} className={styles.selectedTagItem}>
-                              <p>{tag}</p>
-
-                              <button type="button" onClick={() => handleRemoveTag(tag)}>
-                                X
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-
-                    <div className={styles.modalContentItem}>
-                      <label htmlFor="status">Status</label>
-                      <select
-                        id="status"
-                        value={formData.status ?? ''}
-                        onChange={event => setFormData({ ...formData, status: event.target.value as SongStatusType })}
-                      >
-                        {statusList.map(status => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <GlobalButton type="submit" variant="primary" disabled={isSaving} onClick={() => handleSubmit}>
-                      {isSaving ? 'Saving...' : 'Update Song'}
-                    </GlobalButton>
+                      <GlobalButton type="submit" variant="primary" disabled={isSaving}>
+                        {isSaving ? 'Saving...' : 'Update Song'}
+                      </GlobalButton>
+                    </fieldset>
                   </form>
                 </div>
               </div>
@@ -211,6 +214,7 @@ export const EditSongDetailsModal = ({ details, onClose, tagsList, statusList, s
 
       {isConfirmingClose && (
         <ConfirmationModal
+          isPending={isSaving}
           onCancel={() => setIsConfirmingClose(false)}
           onConfirm={() => onClose()}
           title="Discard Changes"

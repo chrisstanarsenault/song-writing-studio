@@ -4,6 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'react-toastify'
 import { FaPlus } from 'react-icons/fa'
 
+import { createSong } from '#features/songs/song-data'
+
 import { songsTable, songTagsTable, songStatusesTable, recordingDetailsTable } from '#lib/db.ts'
 import { createBackup, restoreBackup } from '#features/backups/backups-data'
 import { downloadFile } from '#utils/download-file'
@@ -21,6 +23,7 @@ import styles from './library-page.module.css'
 
 const LibraryPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
+  const [isCreating, setIsCreating] = useState(false)
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedTag, setSelectedTag] = useState('all')
   const [isUploadBackupModalOpen, setIsUploadBackupModalOpen] = useState<boolean | null>(null)
@@ -53,37 +56,17 @@ const LibraryPage = () => {
     takesBySong.set(recording.songId, count + 1)
   }
 
-  const newSongClick = () => {
-    createNewSong()
-  }
-
   const createNewSong = async () => {
-    const songId: string = crypto.randomUUID()
-
-    const newSong: Song = {
-      id: songId,
-      title: 'Untitled song',
-      sections: [],
-      status: 'Idea',
-      tags: [],
-      lastEdited: new Date().toISOString(),
-      takes: 0,
-      songKey: null,
-      bpm: null,
-      tuning: null,
-      createdAt: new Date().toISOString(),
-      notes: null,
-      archivedAt: null
-    }
-
+    if (isCreating) return
+    setIsCreating(true)
     try {
-      await songsTable.add(newSong)
-
-      navigate(`/song/${newSong.id}`)
+      const songId = await createSong()
+      navigate(`/song/${songId}`)
     } catch (error) {
-      toast.error('Error adding song: ' + error)
-      console.error('Error adding song: ' + error)
-      throw error
+      toast.error('Could not create a song. Please try again.')
+      console.error('Error adding song:', error)
+    } finally {
+      setIsCreating(false)
     }
   }
 
@@ -210,7 +193,8 @@ const LibraryPage = () => {
               songs={songs}
               filteredSongs={filteredSongs}
               takesBySong={takesBySong}
-              newSongClick={newSongClick}
+              newSongClick={createNewSong}
+              isCreating={isCreating}
               clearFilters={clearFilters}
             />
           )}
@@ -235,6 +219,8 @@ const LibraryPage = () => {
               createNewSong()
             }}
             aria-label="Create new song"
+            disabled={isCreating}
+            aria-busy={isCreating}
             className={styles.mobileNewSongButton}
           >
             <FaPlus />

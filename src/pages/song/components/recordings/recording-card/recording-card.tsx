@@ -85,11 +85,17 @@ export const RecordingCard = ({ recording, sectionTitle, handleOnRemove, handleO
       ) : (
         <AudioBarPlayer
           audioBlob={recordingAudioResult.recordingAudio.audioBlob}
-          handleOnRemove={() => handleOnRemove(recording.id)}
-          handleOnEdit={() => handleOnEdit(recording.id, recording.name)}
           handleOnDurationChange={setCurrentDuration}
         />
       )}
+      <div className={styles.recordingActions}>
+        <button type="button" onClick={() => handleOnEdit(recording.id, recording.name)}>
+          Rename
+        </button>
+        <button type="button" onClick={() => handleOnRemove(recording.id)}>
+          Delete
+        </button>
+      </div>
     </div>
   )
 }

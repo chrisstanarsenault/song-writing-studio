@@ -28,10 +28,12 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
   })
 
   const titleId = useId()
+  const nameId = useId()
 
   const isFormDirty = formData.name !== name
 
   const handleRequestModalClose = () => {
+    if (isSaving) return
     if (isFormDirty) {
       setIsConfirmingClose(true)
       return
@@ -69,28 +71,33 @@ export const UpdateRecordingModal = ({ name, sectionId, handleSubmit, onClose }:
 
   return (
     <>
-      <Modal titleId={titleId} onClose={handleRequestModalClose}>
+      <Modal titleId={titleId} onClose={handleRequestModalClose} isPending={isSaving}>
         <div>
           <h2 id={titleId}>Edit Recording</h2>
 
           <form onSubmit={handleSubmitForm} className={styles.updateRecordingForm}>
-            <input
-              type="text"
-              name="name"
-              placeholder="Name your recording..."
-              value={formData.name}
-              onChange={event => setFormData({ ...formData, name: event.target.value })}
-            />
+            <fieldset disabled={isSaving} className={styles.formFields}>
+              <label htmlFor={nameId}>Recording name</label>
+              <input
+                id={nameId}
+                type="text"
+                name="name"
+                placeholder="Name your recording..."
+                value={formData.name}
+                onChange={event => setFormData({ ...formData, name: event.target.value })}
+              />
 
-            <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0 || isSaving}>
-              {isSaving ? 'Updating...' : 'Update Recording'}
-            </GlobalButton>
+              <GlobalButton type="submit" variant="primary" disabled={formData.name.length === 0 || isSaving}>
+                {isSaving ? 'Updating...' : 'Update Recording'}
+              </GlobalButton>
+            </fieldset>
           </form>
         </div>
       </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
+          isPending={isSaving}
           title="Discard recording"
           message="Are you sure you want to discard this recording update and close? Any changes you made will be lost."
           confirmLabel="Discard changes"

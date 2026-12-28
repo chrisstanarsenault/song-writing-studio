@@ -12,3 +12,13 @@
     width: 100%;
   }
 }
+
+.formFields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}

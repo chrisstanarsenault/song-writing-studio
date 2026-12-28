@@ -49,3 +49,29 @@ test('preserves note input and allows retry after saving fails', async () => {
     content: 'Try a higher melody.'
   })
 })
+
+test('disables note fields while saving and keeps the draft after a failed save', async () => {
+  const user = userEvent.setup()
+  let fail!: (reason: Error) => void
+  const save = vi.fn(
+    () =>
+      new Promise<void>((_, reject) => {
+        fail = reject
+      })
+  )
+  const onClose = vi.fn()
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  render(<NotesModal mode="create" onSave={save} onEdit={vi.fn()} onClose={onClose} />)
+  const name = screen.getByRole('textbox', { name: 'Name' })
+  const content = screen.getByRole('textbox', { name: 'Content' })
+  await user.type(name, 'Note')
+  await user.type(content, 'Keep this content')
+  await user.click(screen.getByRole('button', { name: 'Create note' }))
+  expect(name).toBeDisabled()
+  expect(content).toBeDisabled()
+  fail(new Error('Save failed'))
+  await waitFor(() => expect(name).toBeEnabled())
+  expect(content).toHaveValue('Keep this content')
+  expect(onClose).not.toHaveBeenCalled()
+  log.mockRestore()
+})

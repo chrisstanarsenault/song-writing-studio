@@ -13,7 +13,7 @@ export type RecordingFormData = Pick<
   'name' | 'songId' | 'sectionId' | 'source' | 'mimeType' | 'durationSeconds'
 >
 export type UpdateRecordingFormDataInput = Pick<RecordingDetails, 'name'>
-export type SongStatusType = 'Idea' | 'Completed' | 'Archived' | 'In progress'
+export type SongStatusType = 'Idea' | 'Completed' | 'In progress'
 
 export type NoteFormInput = Pick<NotesDetails, 'name' | 'content'>
 export type CreateNoteInput = NoteFormInput & Pick<NotesDetails, 'songId' | 'sectionId'>

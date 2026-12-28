@@ -3,7 +3,7 @@ import { db, songsTable, recordingDetailsTable, recordingAudioTable, notesTable 
 
 import type { Song, LyricsSection, RecordingDetails, NotesDetails } from '#globals/types/global-types'
 
-import { deleteSection } from './song-data'
+import { deleteSection, deleteSong, archiveSong, restoreSong } from './song-data'
 
 const songId = 'test-song-id'
 const sectionAId = 'section-a'
@@ -27,7 +27,7 @@ test('deletes a section and its attachments while perserving other data', async 
       lyrics: 'Verse lyrics',
       chords: [],
       createdAt: timestamp,
-      lastEdited: timestamp,
+      lastEdited: timestamp
     },
     {
       id: sectionBId,
@@ -35,8 +35,8 @@ test('deletes a section and its attachments while perserving other data', async 
       lyrics: 'Chorus lyrics',
       chords: [],
       createdAt: timestamp,
-      lastEdited: timestamp,
-    },
+      lastEdited: timestamp
+    }
   ]
 
   const song: Song = {
@@ -52,7 +52,7 @@ test('deletes a section and its attachments while perserving other data', async 
     notes: null,
     createdAt: timestamp,
     lastEdited: timestamp,
-    archivedAt: null,
+    archivedAt: null
   }
 
   await songsTable.add(song)
@@ -61,14 +61,25 @@ test('deletes a section and its attachments while perserving other data', async 
     { id: 'recording-a', sectionId: sectionAId },
     { id: 'recording-b', sectionId: sectionBId },
     { id: 'recording-c', sectionId: null }
-  ].map(recording => ({ ...recording, songId, name: recording.id, source: 'recorded' as const, mimeType: 'audio/webm', durationSeconds: 5, createdAt: timestamp, lastEdited: timestamp }))
+  ].map(recording => ({
+    ...recording,
+    songId,
+    name: recording.id,
+    source: 'recorded' as const,
+    mimeType: 'audio/webm',
+    durationSeconds: 5,
+    createdAt: timestamp,
+    lastEdited: timestamp
+  }))
 
   await recordingDetailsTable.bulkAdd(recordings)
 
-  await recordingAudioTable.bulkAdd(recordings.map(recording => ({
-    recordingId: recording.id,
-    audioBlob: new Blob(['test audio'], { type: 'audio/webm' })
-  })))
+  await recordingAudioTable.bulkAdd(
+    recordings.map(recording => ({
+      recordingId: recording.id,
+      audioBlob: new Blob(['test audio'], { type: 'audio/webm' })
+    }))
+  )
 
   const notes: NotesDetails[] = [
     { id: 'note-a', sectionId: sectionAId },
@@ -80,7 +91,7 @@ test('deletes a section and its attachments while perserving other data', async 
     name: note.id,
     content: 'Test note content',
     createdAt: timestamp,
-    lastEdited: timestamp,
+    lastEdited: timestamp
   }))
 
   await notesTable.bulkAdd(notes)
@@ -105,4 +116,76 @@ test('deletes a section and its attachments while perserving other data', async 
   for (const id of ['note-b', 'note-c']) {
     expect(await notesTable.get(id)).toBeDefined()
   }
+})
+
+const wholeSong = (id: string): Song => ({
+  id,
+  title: id,
+  sections: [],
+  status: 'Completed',
+  tags: [],
+  takes: 0,
+  songKey: null,
+  bpm: null,
+  tuning: null,
+  notes: null,
+  archivedAt: null,
+  createdAt: timestamp,
+  lastEdited: timestamp
+})
+
+test('permanently deletes a song and all attachments while preserving another song', async () => {
+  for (const id of ['delete-me', 'keep-me']) {
+    await songsTable.add(wholeSong(id))
+    await recordingDetailsTable.add({
+      id: `${id}-take`,
+      name: 'Take',
+      songId: id,
+      sectionId: null,
+      source: 'recorded',
+      mimeType: 'audio/webm',
+      durationSeconds: 1,
+      createdAt: timestamp,
+      lastEdited: timestamp
+    })
+    await recordingAudioTable.add({ recordingId: `${id}-take`, audioBlob: new Blob(['fixture']) })
+    await notesTable.add({
+      id: `${id}-note`,
+      name: 'Note',
+      content: 'Content',
+      songId: id,
+      sectionId: null,
+      createdAt: timestamp,
+      lastEdited: timestamp
+    })
+  }
+  await deleteSong('delete-me')
+  expect(await songsTable.get('delete-me')).toBeUndefined()
+  expect(await recordingDetailsTable.get('delete-me-take')).toBeUndefined()
+  expect(await recordingAudioTable.get('delete-me-take')).toBeUndefined()
+  expect(await notesTable.get('delete-me-note')).toBeUndefined()
+  expect(await songsTable.get('keep-me')).toEqual(wholeSong('keep-me'))
+  expect(await recordingDetailsTable.get('keep-me-take')).toBeDefined()
+  expect(await recordingAudioTable.get('keep-me-take')).toBeDefined()
+  expect(await notesTable.get('keep-me-note')).toBeDefined()
+})
+
+test('archive and restore preserve songwriting status and attachments', async () => {
+  await songsTable.add(wholeSong('song'))
+  const note = {
+    id: 'note',
+    name: 'Note',
+    content: 'Content',
+    songId: 'song',
+    sectionId: null,
+    createdAt: timestamp,
+    lastEdited: timestamp
+  }
+  await notesTable.add(note)
+  await archiveSong('song')
+  expect(await songsTable.get('song')).toMatchObject({ status: 'Completed', archivedAt: expect.any(String) })
+  expect((await songsTable.get('song'))?.lastEdited).not.toBe(timestamp)
+  await restoreSong('song')
+  expect(await songsTable.get('song')).toMatchObject({ status: 'Completed', archivedAt: null })
+  expect(await notesTable.get('note')).toEqual(note)
 })

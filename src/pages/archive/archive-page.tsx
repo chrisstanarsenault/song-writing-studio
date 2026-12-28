@@ -159,7 +159,7 @@ const ArchivePage = () => {
       {isConfirmingDelete && (
         <ConfirmationModal
           title="Delete song"
-          message={`Delete "${songToDelete?.title ?? 'this song'}"? This permanently deletes this section and its linked notes and recordings. This cannot be undone.`}
+          message={`Delete "${songToDelete?.title ?? 'this song'}"? This permanently deletes this song and all its lyrics, notes, and recordings. This cannot be undone.`}
           confirmLabel="Delete"
           cancelLabel="Cancel"
           isPending={isDeleting}

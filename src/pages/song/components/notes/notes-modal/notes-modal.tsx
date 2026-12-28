@@ -32,6 +32,7 @@ export const NotesModal = (props: NotesModalProps) => {
   const noteId = useId()
 
   const handleRequestModalClose = () => {
+    if (isSaving) return
     const initialValues = props.mode === 'edit' ? { ...props.details } : { name: '', content: '' }
     const isFormDirty = formData.name !== initialValues.name || formData.content !== initialValues.content
 
@@ -76,46 +77,49 @@ export const NotesModal = (props: NotesModalProps) => {
 
   return (
     <>
-      <Modal titleId={noteId} onClose={handleRequestModalClose}>
+      <Modal titleId={noteId} onClose={handleRequestModalClose} isPending={isSaving}>
         <div>
           <h2 id={noteId}>{mode === 'create' ? 'New note' : 'Edit note'}</h2>
 
           <form onSubmit={handleSubmitForm} className={styles.notesForm}>
-            <div className={styles.nameContainer}>
-              <label htmlFor="name">Name</label>
-              <input
-                id="name"
-                type="text"
-                name="name"
-                placeholder="Name your note..."
-                value={formData.name}
-                onChange={event => setFormData({ ...formData, name: event.target.value })}
-              />
-            </div>
+            <fieldset disabled={isSaving} className={styles.formFields}>
+              <div className={styles.nameContainer}>
+                <label htmlFor="name">Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  placeholder="Name your note..."
+                  value={formData.name}
+                  onChange={event => setFormData({ ...formData, name: event.target.value })}
+                />
+              </div>
 
-            <div className={styles.contentContainer}>
-              <label htmlFor="content">Content</label>
-              <textarea
-                id="content"
-                name="content"
-                placeholder="Enter your note..."
-                value={formData.content}
-                onChange={event => setFormData({ ...formData, content: event.target.value })}
-              />
-            </div>
+              <div className={styles.contentContainer}>
+                <label htmlFor="content">Content</label>
+                <textarea
+                  id="content"
+                  name="content"
+                  placeholder="Enter your note..."
+                  value={formData.content}
+                  onChange={event => setFormData({ ...formData, content: event.target.value })}
+                />
+              </div>
 
-            <GlobalButton
-              type="submit"
-              disabled={formData.content.trim() === '' || formData.name.trim() === '' || isSaving}
-            >
-              {isSaving ? 'Saving...' : mode === 'create' ? 'Create note' : 'Update note'}
-            </GlobalButton>
+              <GlobalButton
+                type="submit"
+                disabled={formData.content.trim() === '' || formData.name.trim() === '' || isSaving}
+              >
+                {isSaving ? 'Saving...' : mode === 'create' ? 'Create note' : 'Update note'}
+              </GlobalButton>
+            </fieldset>
           </form>
         </div>
       </Modal>
 
       {isConfirmingClose && (
         <ConfirmationModal
+          isPending={isSaving}
           title="Discard note"
           message="Are you sure you want to discard this note and close? Any changes you made will be lost."
           confirmLabel="Discard changes"

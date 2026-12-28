@@ -70,7 +70,10 @@ export default function StoragePage() {
           </GlobalButton>
 
           <h4>Import a backup</h4>
-          <p>Choose a backup to validate and review before anything is added to your library.</p>
+          <p>
+            Restore a complete workspace from a backup. This replaces the current workspace after confirmation. Export
+            your current workspace first to keep a copy.
+          </p>
 
           <GlobalButton variant="secondary" onClick={openUploadBackupModal}>
             Import a backup

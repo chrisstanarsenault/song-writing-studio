@@ -3,7 +3,7 @@ import type { LyricsSection, LyricsSectionFormData, Song } from '#globals/types/
 
 export type SongDetailsInput = Pick<Song, 'title' | 'songKey' | 'bpm' | 'tuning' | 'tags' | 'status'>
 
-export const createSong = async (): Promise<void> => {
+export const createSong = async (): Promise<string> => {
   const now = new Date().toISOString()
 
   const newSong: Song = {
@@ -19,10 +19,11 @@ export const createSong = async (): Promise<void> => {
     tuning: null,
     createdAt: now,
     notes: null,
-    archivedAt: null,
+    archivedAt: null
   }
 
   await songsTable.add(newSong)
+  return newSong.id
 }
 
 export const archiveSong = async (songId: string): Promise<void> => {
@@ -139,7 +140,7 @@ export const updateSection = async (songId: string, editedSection: LyricsSection
   })
 }
 
-export const moveSectionUp = (async (songId: string, sectionId: string) => {
+export const moveSectionUp = async (songId: string, sectionId: string) => {
   await db.transaction('rw', songsTable, async () => {
     const song = await songsTable.get(songId)
 
@@ -169,9 +170,9 @@ export const moveSectionUp = (async (songId: string, sectionId: string) => {
       lastEdited: new Date().toISOString()
     })
   })
-})
+}
 
-export const moveSectionDown = (async (songId: string, sectionId: string) => {
+export const moveSectionDown = async (songId: string, sectionId: string) => {
   await db.transaction('rw', songsTable, async () => {
     const song = await songsTable.get(songId)
 
@@ -201,9 +202,9 @@ export const moveSectionDown = (async (songId: string, sectionId: string) => {
       lastEdited: new Date().toISOString()
     })
   })
-})
+}
 
-export const deleteSection = (async (songId: string, sectionId: string) => {
+export const deleteSection = async (songId: string, sectionId: string) => {
   await db.transaction('rw', songsTable, recordingDetailsTable, recordingAudioTable, notesTable, async () => {
     const song = await songsTable.get(songId)
 
@@ -212,19 +213,25 @@ export const deleteSection = (async (songId: string, sectionId: string) => {
       throw new Error('Song not found')
     }
 
-    const recordings = await recordingDetailsTable.where('sectionId').equals(sectionId).filter(recording => recording.songId === songId).toArray()
-    const notes = await notesTable.where('sectionId').equals(sectionId).filter(note => note.songId === songId).toArray()
+    const recordings = await recordingDetailsTable
+      .where('sectionId')
+      .equals(sectionId)
+      .filter(recording => recording.songId === songId)
+      .toArray()
+    const notes = await notesTable
+      .where('sectionId')
+      .equals(sectionId)
+      .filter(note => note.songId === songId)
+      .toArray()
 
     const sections = song.sections ?? []
     const sectionIndex = sections.findIndex(section => section.id === sectionId)
     const recordingIds = recordings.map(recording => recording.id)
     const noteIds = notes.map(note => note.id)
 
-
     if (sectionIndex === -1) {
       throw new Error('Section not found')
     }
-
 
     // Remove the section from the sections array
     const newSections = [...sections]
@@ -240,4 +247,4 @@ export const deleteSection = (async (songId: string, sectionId: string) => {
     await recordingDetailsTable.bulkDelete(recordingIds)
     await notesTable.bulkDelete(noteIds)
   })
-})
+}
