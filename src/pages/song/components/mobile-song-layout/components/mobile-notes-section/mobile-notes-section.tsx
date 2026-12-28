@@ -1,12 +1,13 @@
 import { useState } from 'react'
 
-import { addNote, updateNote } from '#features/notes/notes-data.ts'
+import { addNote, updateNote, deleteNote } from '#features/notes/notes-data.ts'
 
 import type { NotesDetails, LyricsSection, NoteFormInput } from '#globals/types/global-types'
 
 import { NotesCard } from '#pages/song/components/notes/notes-card/notes-card'
 import { GlobalButton } from '#globals/components/global-button/global-button'
 import { NotesModal } from '#pages/song/components/notes/notes-modal/notes-modal'
+import { ConfirmationModal } from '#globals/components/confirmation-modal/confirmation-modal.tsx'
 
 import styles from './mobile-notes-section.module.css'
 
@@ -21,6 +22,8 @@ type NoteModalState = { mode: 'create' } | { mode: 'edit'; note: NotesDetails } 
 
 export const MobileNotesSection = ({ notesResult, songId, sectionId, songSections }: MobileNotesSectionProps) => {
   const [noteModalState, setNoteModalState] = useState<NoteModalState>(null)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [noteIdToDelete, setNoteIdToDelete] = useState<string | null>(null)
 
   const handleAddNote = async (input: NoteFormInput): Promise<void> => {
     await addNote({
@@ -41,6 +44,19 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
     setNoteModalState(null)
   }
 
+  const requestDeleteNote = (noteId: string) => {
+    setNoteIdToDelete(noteId)
+    setIsConfirmingDelete(true)
+  }
+
+  const handleDeleteNote = async (): Promise<void> => {
+    if (!noteIdToDelete) return
+
+    await deleteNote(noteIdToDelete)
+    setIsConfirmingDelete(false)
+    setNoteModalState(null)
+  }
+
   const filteredNotes = notesResult.filter(note => sectionId === null || note.sectionId === sectionId)
 
   return (
@@ -58,7 +74,7 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
               ? 'Entire song'
               : songSections.find(section => section.id === note.sectionId)?.title || 'Untitled section'
           }
-          handleOnRemove={() => {}}
+          handleOnRemove={() => requestDeleteNote(note.id)}
           handleOnEdit={() => setNoteModalState({ mode: 'edit', note })}
         />
       ))}
@@ -84,6 +100,17 @@ export const MobileNotesSection = ({ notesResult, songId, sectionId, songSection
           onSave={handleAddNote}
           onEdit={handleEditNote}
           onClose={() => setNoteModalState(null)}
+        />
+      )}
+
+      {isConfirmingDelete && (
+        <ConfirmationModal
+          title="Delete Recording"
+          message="Are you sure you want to delete this recording?"
+          onConfirm={handleDeleteNote}
+          onCancel={() => setIsConfirmingDelete(false)}
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
         />
       )}
     </section>
