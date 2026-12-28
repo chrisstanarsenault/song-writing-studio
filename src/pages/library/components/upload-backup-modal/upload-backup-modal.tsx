@@ -15,7 +15,6 @@ interface UploadBackupModalProps {
 export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps) => {
   const [isSaving, setIsSaving] = useState(false)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [isConfirmingClose, setIsConfirmingClose] = useState(false)
 
@@ -57,7 +56,6 @@ export const UploadBackupModal = ({ onClose, onUpload }: UploadBackupModalProps)
       setIsSaving(true)
 
       await onUpload(uploadedFile)
-      setHasSubmitted(true)
     } catch (error) {
       console.error('Failed to upload file:', error)
       toast.error('Failed to upload file. Please try again.')

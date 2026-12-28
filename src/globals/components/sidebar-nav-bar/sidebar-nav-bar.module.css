@@ -1,8 +1,11 @@
 .background {
   background-color: #172238;
   height: 100vh;
-
   width: 250px;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 }
 
 .title {
@@ -41,7 +44,7 @@
     background-color: #9f7bf2;
   }
 
-  &[aria-current="page"] {
-    background-color: #6746D8;
+  &[aria-current='page'] {
+    background-color: #6746d8;
   }
 }

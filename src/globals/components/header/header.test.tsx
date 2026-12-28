@@ -3,7 +3,7 @@
 
 import '@testing-library/jest-dom/vitest'
 import { afterEach, expect, test } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import userEvent from '@testing-library/user-event'
@@ -42,13 +42,16 @@ test('Navigates from Library to Archive', async () => {
 
   render(<RouterProvider router={router} />)
 
+  // Responsive CSS is not applied in JSDOM, so scope to the desktop sidebar.
+  const sidebar = within(screen.getByRole('navigation', { name: '' }))
+
   expect(await screen.findByRole('heading', { name: 'Song Library' })).toBeInTheDocument()
 
-  await user.click(screen.getByRole('link', { name: 'Archive' }))
+  await user.click(sidebar.getByRole('link', { name: 'Archive' }))
 
   expect(await screen.findByRole('heading', { name: 'Archive' })).toBeInTheDocument()
 
   expect(screen.queryByRole('heading', { name: 'Song Library' })).not.toBeInTheDocument()
 
-  expect(screen.getByRole('link', { name: 'Archive' })).toHaveAttribute('aria-current', 'page')
+  expect(sidebar.getByRole('link', { name: 'Archive' })).toHaveAttribute('aria-current', 'page')
 })

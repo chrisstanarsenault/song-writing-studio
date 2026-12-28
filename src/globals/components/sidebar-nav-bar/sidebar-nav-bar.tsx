@@ -1,8 +1,8 @@
 import { NavLink } from 'react-router'
 
-import styles from './nav-bar.module.css'
+import styles from './sidebar-nav-bar.module.css'
 
-export const NavBar = () => {
+export const SidebarNavBar = () => {
   return (
     <div className={styles.background}>
       <section>
@@ -10,7 +10,7 @@ export const NavBar = () => {
         <h3 className={styles.subtitle + ' uppercase-text'}>Your Workspace</h3>
       </section>
 
-      <nav>
+      <nav className={styles.nav_container}>
         <ul className={styles.nav_items}>
           <li>
             <NavLink to="/" className={styles.nav_item}>

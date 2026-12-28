@@ -1,0 +1,21 @@
+.mobileLyricsSectionContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.songDetails {
+  display: flex;
+  gap: 10px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.addSectionButtonContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

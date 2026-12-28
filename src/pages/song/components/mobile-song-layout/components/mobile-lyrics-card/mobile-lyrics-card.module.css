@@ -1,0 +1,74 @@
+.lyricCardContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.lyricCardContainer.isSelected {
+  background-color: var(--color-soft);
+}
+
+.lyricCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lyricCardTitle {
+  color: var(--color-violet);
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.lyricCardHeaderActions {
+  display: flex;
+  gap: 10px;
+}
+
+.lyricCardHeaderActionButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  color: #000;
+  padding: 8px;
+}
+
+.lyricChordsContainer {
+  display: flex;
+  gap: 20px;
+}
+.lyricCardChords {
+  color: var(--color-muted);
+  font-size: 20px;
+}
+
+.lyricCardLyrics {
+  font-size: 24px;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.lyricCardHeader {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lyricCardTitle {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lyricCardHeaderActions {
+  flex-wrap: wrap;
+}
+.lyricCardHeaderActionButton {
+  min-width: 44px;
+  min-height: 44px;
+}
+.lyricChordsContainer {
+  flex-wrap: wrap;
+  gap: 12px;
+}

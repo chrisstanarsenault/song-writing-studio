@@ -91,3 +91,10 @@ export interface AppSetting {
   key: string
   value: string
 }
+
+export type ListQueryResult<T> =
+  | { status: 'success'; items: T[] }
+  | { status: 'error' }
+  | { status: 'loading' }
+  | { status: 'missing-song-id' }
+  | undefined
