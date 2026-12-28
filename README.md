@@ -4,6 +4,8 @@ A local-first songwriting workspace for keeping lyrics, melodies, chords, record
 
 Move from a rough idea to a developed song without scattering your work across voice memos, notes apps, and separate documents. Organize songs, rearrange lyric sections, record takes, and attach notes and audio to either a whole song or an individual section.
 
+![Songwriting Studio desktop song library](docs/screenshots/desktop-lib.png)
+
 ## Project status
 
 **V1 feature development is complete.** The app includes desktop and mobile layouts. The current focus is release validation, backup recovery checks, and deployment before a wider launch.
@@ -24,6 +26,34 @@ This is also a hands-on project for refreshing and deepening React, TypeScript, 
 - **Shared interactions:** accessible dialogs, confirmation flows for destructive actions and unsaved modal changes, loading and empty states, and failure notifications.
 
 The app runs without an account or backend. Saving forms writes changes to the local database; there is no cloud sync.
+
+## Screenshots
+
+### Desktop song workspace
+
+Lyrics and chord sections alongside recordings and waveform playback:
+
+![Desktop song workspace with recordings](docs/screenshots/desktop-song-recordings.png)
+
+Song and section notes:
+
+![Desktop song workspace with notes](docs/screenshots/desktop-song-notes.png)
+
+### Mobile workspace
+
+Library and lyric sections:
+
+<p>
+  <img src="docs/screenshots/mobile-lib.png" alt="Mobile song library" width="240" />
+  <img src="docs/screenshots/mobile-song-lyrics.png" alt="Mobile song workspace showing lyric sections and chords" width="240" />
+</p>
+
+Recordings and notes:
+
+<p>
+  <img src="docs/screenshots/mobile-song-recordings.png" alt="Mobile song workspace showing recordings" width="240" />
+  <img src="docs/screenshots/mobile-song-notes.png" alt="Mobile song workspace showing notes" width="240" />
+</p>
 
 ## Getting started
 
